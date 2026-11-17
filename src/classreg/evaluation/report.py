@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..text_table import TextTable
 from .model_evaluation import ModelEvaluation
 from .partition import EvaluationPartition
 from .protocols import MetricLike
-from .text_table import TextTable
 
 
 @dataclass(frozen=True)
