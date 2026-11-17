@@ -20,13 +20,18 @@ classifiers = [
 dependencies = [
     "data-scaler @ git+https://github.com/ry-yoshida-dev/DataScaler.git@13edc913fa2ea4da434455b62cf448c9af66a741",
     "data-splitter @ git+https://github.com/ry-yoshida-dev/DataSplitter.git@eb453fb4f4e6d8d440ace155409ef055074228d5",
-    "numpy>=2.0",
+    "numpy>=2.2",
     "scikit-learn>=1.8",
 ]
 
 [project.urls]
 Homepage = "https://github.com/ry-yoshida-dev/ClassReg"
 "Bug Tracker" = "https://github.com/ry-yoshida-dev/ClassReg/issues"
+
+[project.optional-dependencies]
+shap = [
+    "shap>=0.54",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

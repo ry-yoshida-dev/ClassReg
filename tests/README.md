@@ -12,6 +12,7 @@ Unit tests for the `classreg` package, organized by task package, with tests of 
 | [`test_feature_importance.py`](test_feature_importance.py) | Tests for `FeatureImportance`. |
 | [`classification/`](classification/README.md) | Tests for `classreg.classification`. |
 | [`regression/`](regression/README.md) | Tests for `classreg.regression`. |
+| [`explanation/`](explanation/README.md) | Tests for `classreg.explanation`, skipped without `shap`. |
 
 ## Examples
 

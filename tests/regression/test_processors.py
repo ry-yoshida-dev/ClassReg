@@ -193,5 +193,21 @@ class TestBaseline(unittest.TestCase):
                 self.assertEqual(processor.predict(X).tolist(), [expected] * 3)
 
 
+class TestOutputs(unittest.TestCase):
+    def test_outputs_are_predictions_as_one_column(self) -> None:
+        X, y = linear_data()
+        processor: RegressionProcessor = LinearRegressionParameters().build_processor()
+        processor.fit(X, y)
+        self.assertEqual(processor.output_names, ("prediction",))
+        np.testing.assert_array_equal(
+            processor.compute_outputs(X[:4]), processor.predict(X[:4]).reshape(-1, 1)
+        )
+
+    def test_outputs_require_fit(self) -> None:
+        X, _ = linear_data()
+        with self.assertRaises(NotFittedError):
+            _ = LinearRegressionParameters().build_processor().compute_outputs(X)
+
+
 if __name__ == "__main__":
     _ = unittest.main()

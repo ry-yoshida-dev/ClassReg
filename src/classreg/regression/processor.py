@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+import numpy as np
 from sklearn.exceptions import NotFittedError
 
 from .dataset import RegressionDataset
@@ -71,6 +72,39 @@ class RegressionProcessor:
         if not self._is_fitted:
             raise NotFittedError("Processor is not fitted yet. Call fit() first.")
         return self.estimator.predict(X)
+
+    @property
+    def output_names(self) -> tuple[str, ...]:
+        """
+        Get the names of the columns of compute_outputs.
+
+        Returns
+        -------
+        tuple[str, ...]
+            Always ``("prediction",)``.
+        """
+        return ("prediction",)
+
+    def compute_outputs(self, X: NumericArray) -> FloatArray:
+        """
+        Compute the model outputs that explanations attribute to features.
+
+        Parameters
+        ----------
+        X : NumericArray
+            The feature matrix.
+
+        Returns
+        -------
+        FloatArray
+            The predicted values with shape (n_samples, 1).
+
+        Raises
+        ------
+        NotFittedError
+            If fit has not completed successfully yet.
+        """
+        return np.asarray(self.predict(X), dtype=np.float64).reshape(-1, 1)
 
     def evaluate(self, X: NumericArray, y: TargetArray) -> MetricValues:
         """

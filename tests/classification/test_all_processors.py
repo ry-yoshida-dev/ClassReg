@@ -179,5 +179,28 @@ class TestAllProcessors(unittest.TestCase):
         self.assertEqual(tree.score_kind, tree.predict_proba(X).kind)
 
 
+class TestOutputs(unittest.TestCase):
+    def test_outputs_are_class_scores_named_by_label(self) -> None:
+        X, y = separable_blobs()
+        margin: MarginClassificationProcessor = LinearSVCParameters().build_processor()
+        probabilistic: ProbabilisticClassificationProcessor = (
+            LogisticRegressionParameters().build_processor()
+        )
+        margin.fit(X, y)
+        probabilistic.fit(X, y)
+        self.assertEqual(margin.output_names, ("0", "1", "2"))
+        np.testing.assert_array_equal(
+            margin.compute_outputs(X[:4]), margin.decision_function(X[:4]).values
+        )
+        np.testing.assert_array_equal(
+            probabilistic.compute_outputs(X[:4]),
+            probabilistic.predict_proba(X[:4]).values,
+        )
+
+    def test_output_names_require_fit(self) -> None:
+        with self.assertRaises(NotFittedError):
+            _ = LogisticRegressionParameters().build_processor().output_names
+
+
 if __name__ == "__main__":
     _ = unittest.main()

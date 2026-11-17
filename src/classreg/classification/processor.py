@@ -2,13 +2,15 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from typing import cast
 
+import numpy as np
 from sklearn.exceptions import NotFittedError
 
 from .dataset import ClassificationDataset
 from .method import ClassificationMethod
 from .metrics import ClassScoreKind, ClassScores, MetricValues
-from .types import LabelArray, NumericArray
+from .types import FloatArray, LabelArray, NumericArray
 
 
 @dataclass(eq=False)
@@ -99,6 +101,47 @@ class ClassificationProcessor(ABC):
         if self._fitted_classes is None:
             raise NotFittedError("Processor is not fitted yet. Call fit() first.")
         return self._fitted_classes
+
+    @property
+    def output_names(self) -> tuple[str, ...]:
+        """
+        Get the names of the columns of compute_outputs.
+
+        Returns
+        -------
+        tuple[str, ...]
+            The class labels as strings, in sorted order.
+
+        Raises
+        ------
+        NotFittedError
+            If fit has not completed successfully yet.
+        """
+        names: list[str] = cast(list[str], self.classes.astype(np.str_).tolist())
+        return tuple(names)
+
+    def compute_outputs(self, X: NumericArray) -> FloatArray:
+        """
+        Compute the model outputs that explanations attribute to features.
+
+        Parameters
+        ----------
+        X : NumericArray
+            The feature matrix.
+
+        Returns
+        -------
+        FloatArray
+            The per-class scores, of the kind given by score_kind, with shape
+            (n_samples, n_classes).
+
+        Raises
+        ------
+        NotFittedError
+            If fit has not completed successfully yet.
+        """
+        _ = self.classes
+        return self._compute_class_scores(X).values
 
     def predict(self, X: NumericArray) -> LabelArray:
         """

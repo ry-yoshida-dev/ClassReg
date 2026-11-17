@@ -2,7 +2,7 @@
 
 ## Overview
 
-ClassReg (`classreg`) wraps scikit-learn classifiers and regressors behind a small, consistent API and adds a performance evaluation layer. Parameter dataclasses validate their fields and build processors with `fit`, `predict`, and `evaluate`; evaluators estimate generalization performance by cross-validation against a feature-independent baseline and compare configurations on identical splits. Models are interpreted with permutation importance, measured on held-out data.
+ClassReg (`classreg`) wraps scikit-learn classifiers and regressors behind a small, consistent API and adds a performance evaluation layer. Parameter dataclasses validate their fields and build processors with `fit`, `predict`, and `evaluate`; evaluators estimate generalization performance by cross-validation against a feature-independent baseline and compare configurations on identical splits. Models are interpreted with permutation importance, measured on held-out data, and with SHAP values of individual predictions.
 
 | Task | Package | Methods |
 | --- | --- | --- |
@@ -15,6 +15,12 @@ Each task package exports everything needed for that task; the top-level `classr
 
 ```bash
 pip install .
+```
+
+SHAP explanations need the optional `shap` extra:
+
+```bash
+pip install ".[shap]"
 ```
 
 ## Usage
@@ -80,3 +86,18 @@ report = RegressionEvaluator().evaluate(
 print(report.format_table())
 print(report.get_feature_importance().format_table())
 ```
+
+Explain individual predictions of a fitted model with SHAP values:
+
+```python
+import shap
+from classreg.explanation import ShapExplainer
+
+processor = RandomForestParameters().build_processor()
+processor.fit(X_train, y_train)
+explanation = ShapExplainer(feature_names=names).explain(processor, X_test, X_train)
+print(explanation.compute_feature_importance().format_table())
+shap.plots.beeswarm(explanation.to_explanation())
+```
+
+Classifiers are explained per class: pass the class label, as a string, to `compute_feature_importance` and `to_explanation`.
