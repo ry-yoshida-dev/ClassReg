@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..feature_importance import FeatureImportance
 from ..text_table import TextTable
 from .model_evaluation import ModelEvaluation
 from .partition import EvaluationPartition
@@ -26,6 +27,27 @@ class EvaluationReport[MetricsT]:
     model: ModelEvaluation[MetricsT]
     baseline: ModelEvaluation[MetricsT] | None
     metrics: tuple[MetricLike[MetricsT], ...]
+
+    def get_feature_importance(self) -> FeatureImportance:
+        """
+        Get the permutation importance of the model, pooled over the folds.
+
+        Returns
+        -------
+        FeatureImportance
+            The importance measured on the test partitions.
+
+        Raises
+        ------
+        ValueError
+            If the evaluation did not measure permutation importance.
+        """
+        importance: FeatureImportance | None = self.model.feature_importance
+        if importance is None:
+            raise ValueError(
+                "this report has no feature importance; pass importance to evaluate"
+            )
+        return importance
 
     def get_baseline_improvement(self, metric: MetricLike[MetricsT]) -> float:
         """

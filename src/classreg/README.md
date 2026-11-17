@@ -2,7 +2,7 @@
 
 ## Overview
 
-Shared foundation for supervised learning. Layers depend only on those listed before them: shared types, constants and validators, `options/`, and `dataset.py`; `evaluation/`, which is generic over the task; and the `classification/` and `regression/` task packages, which do not depend on each other.
+Shared foundation for supervised learning. Layers depend only on those listed before them: shared types, constants and validators, `options/`, `dataset.py`, and the feature importance result; `evaluation/`, which is generic over the task; and the `classification/` and `regression/` task packages, which do not depend on each other.
 
 ## Components
 
@@ -13,7 +13,8 @@ Shared foundation for supervised learning. Layers depend only on those listed be
 | [parameter_validator.py](./parameter_validator.py) | `ParameterValidator`, runtime checks for NaN and non-integer parameters. |
 | [dataset.py](./dataset.py) | `SupervisedDataset`, the abstract validated pair of features and targets. |
 | [text_table.py](./text_table.py) | `TextTable`, plain text rendering of results. |
+| [feature_importance.py](./feature_importance.py) | `FeatureImportance`, repeated importance observations per feature, ranked and formatted. |
 | [options/](./options/README.md) | Enums for estimator options that both tasks share. |
-| [evaluation/](./evaluation/README.md) | Cross-validated evaluation, reports, and model comparison. |
+| [evaluation/](./evaluation/README.md) | Cross-validated evaluation, permutation importance, reports, and model comparison. |
 | [classification/](./classification/README.md) | Classification methods, metrics, and evaluator. |
 | [regression/](./regression/README.md) | Regression methods, metrics, and evaluator. |

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Task-independent estimation of generalization performance. `SupervisedEvaluator` measures a model and a baseline on the same splits, and compares model configurations by one metric.
+Task-independent estimation of generalization performance. `SupervisedEvaluator` measures a model and a baseline on the same splits, optionally with the permutation importance of each feature on the test partitions, and compares model configurations by one metric.
 
 ## Components
 
@@ -15,5 +15,6 @@ Task-independent estimation of generalization performance. `SupervisedEvaluator`
 | [model_evaluation.py](./model_evaluation.py) | `ModelEvaluation`, one configuration across all folds. |
 | [fold.py](./fold.py) | `FoldEvaluation`, train and test metrics of one split. |
 | [metric_summary.py](./metric_summary.py) | `MetricSummary`, the aggregate of a metric over folds. |
+| [permutation_importance.py](./permutation_importance.py) | `PermutationImportance`, the worsening of a metric when one feature is shuffled. |
 | [partition.py](./partition.py) | `EvaluationPartition` enum: train or test. |
 | [protocols/](./protocols/README.md) | Structural types that connect evaluation to the task packages. |

@@ -8,7 +8,7 @@ version = "0.0.1"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
-description = "Unified sklearn-backed classification and regression with parameter objects, a common processor API, and leakage-safe performance evaluation."
+description = "Unified sklearn-backed classification and regression with parameter objects, a common processor API, leakage-safe performance evaluation, and feature importance."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

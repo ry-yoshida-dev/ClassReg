@@ -19,11 +19,13 @@ from ..evaluation import (
     MetricSummary,
     ModelComparison,
     ModelEvaluation,
+    PermutationImportance,
     PredefinedSplitter,
     RankedModel,
     RepeatedGroupHoldoutSplitter,
     TimeSeriesSplitter,
 )
+from ..feature_importance import FeatureImportance
 from .class_weighting import ClassWeighting
 from .dataset import ClassificationDataset
 from .evaluator import ClassificationEvaluator
@@ -118,6 +120,7 @@ __all__ = [
     "EvaluationReport",
     "ExtraTreeParameters",
     "ExtraTreesParameters",
+    "FeatureImportance",
     "FeatureScaling",
     "FoldEvaluation",
     "GaussianNaiveBayesParameters",
@@ -154,6 +157,7 @@ __all__ = [
     "PerClassMetrics",
     "PerceptronParameters",
     "PerceptronPenalty",
+    "PermutationImportance",
     "PredefinedSplitter",
     "ProbabilisticClassificationProcessor",
     "QuadraticDiscriminantAnalysisParameters",

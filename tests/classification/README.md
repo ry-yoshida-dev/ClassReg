@@ -29,6 +29,7 @@ Unit tests for the `classreg.classification` package: data validation, metrics c
 | [`test_time_series_splitter.py`](test_time_series_splitter.py) | `TimeSeriesSplitter` partitions. |
 | [`test_evaluate.py`](test_evaluate.py) | `ClassificationEvaluator.evaluate`, reports, and absence of test-to-train leakage. |
 | [`test_compare.py`](test_compare.py) | `ClassificationEvaluator.compare` and comparison of folds. |
+| [`test_permutation_importance.py`](test_permutation_importance.py) | Permutation importance in `ClassificationEvaluator.evaluate`, including undefined metrics. |
 | [`test_metric_summary.py`](test_metric_summary.py) | `MetricSummary` aggregation and formatting. |
 
 ## Examples

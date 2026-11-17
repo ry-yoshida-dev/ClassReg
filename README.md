@@ -2,7 +2,7 @@
 
 ## Overview
 
-ClassReg (`classreg`) wraps scikit-learn classifiers and regressors behind a small, consistent API and adds a performance evaluation layer. Parameter dataclasses validate their fields and build processors with `fit`, `predict`, and `evaluate`; evaluators estimate generalization performance by cross-validation against a feature-independent baseline and compare configurations on identical splits.
+ClassReg (`classreg`) wraps scikit-learn classifiers and regressors behind a small, consistent API and adds a performance evaluation layer. Parameter dataclasses validate their fields and build processors with `fit`, `predict`, and `evaluate`; evaluators estimate generalization performance by cross-validation against a feature-independent baseline and compare configurations on identical splits. Models are interpreted with permutation importance, measured on held-out data.
 
 | Task | Package | Methods |
 | --- | --- | --- |
@@ -59,4 +59,24 @@ comparison = evaluator.compare(
     {"ridge": RidgeParameters(), "lasso": LassoParameters(alpha=0.1)}, X, y
 )
 print(comparison.best.name)
+```
+
+Measure which features the model relies on, on the test partition of each fold:
+
+```python
+from classreg.regression import (
+    PermutationImportance,
+    RandomForestParameters,
+    RegressionEvaluator,
+    RegressionMetric,
+)
+
+report = RegressionEvaluator().evaluate(
+    RandomForestParameters(),
+    X,
+    y,
+    importance=PermutationImportance(RegressionMetric.R2, feature_names=names),
+)
+print(report.format_table())
+print(report.get_feature_importance().format_table())
 ```

@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from ..feature_importance import FeatureImportance
 from .partition import EvaluationPartition
 
 
@@ -16,11 +17,15 @@ class FoldEvaluation[MetricsT]:
         Performance on the training samples.
     test_metrics : MetricsT
         Performance on the held-out samples.
+    feature_importance : FeatureImportance | None
+        Permutation importance on the held-out samples; None when it was not
+        requested or its metric is undefined on them.
     """
 
     fold_index: int
     train_metrics: MetricsT
     test_metrics: MetricsT
+    feature_importance: FeatureImportance | None = None
 
     def get_metrics(self, partition: EvaluationPartition) -> MetricsT:
         """

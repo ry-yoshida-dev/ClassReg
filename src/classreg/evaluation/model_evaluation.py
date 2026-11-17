@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import reduce
 
+from ..feature_importance import FeatureImportance
 from .fold import FoldEvaluation
 from .metric_summary import MetricSummary
 from .partition import EvaluationPartition
@@ -32,6 +34,26 @@ class ModelEvaluation[MetricsT]:
     def __post_init__(self) -> None:
         if not self.folds:
             raise ValueError("folds must not be empty")
+
+    @property
+    def feature_importance(self) -> FeatureImportance | None:
+        """
+        Pool the permutation importance of all folds that measured it.
+
+        Returns
+        -------
+        FeatureImportance | None
+            The pooled importance, with one observation per shuffle of each
+            fold; None when no fold measured it.
+        """
+        measured: list[FeatureImportance] = [
+            fold.feature_importance
+            for fold in self.folds
+            if fold.feature_importance is not None
+        ]
+        if not measured:
+            return None
+        return reduce(FeatureImportance.combine, measured)
 
     def is_defined(
         self,

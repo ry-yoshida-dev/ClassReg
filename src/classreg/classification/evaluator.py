@@ -11,9 +11,11 @@ from ..evaluation import (
     DatasetSplitter,
     EvaluableParametersLike,
     EvaluableProcessorLike,
+    EvaluationReport,
     MetricLike,
     ModelComparison,
     ModelEvaluation,
+    PermutationImportance,
     SupervisedEvaluator,
 )
 from .dataset import ClassificationDataset
@@ -78,6 +80,49 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
         )
 
     @override
+    def evaluate(
+        self,
+        parameters: EvaluableParametersLike[LabelScalar, MetricValues],
+        X: NumericArray,
+        y: LabelArray,
+        importance: PermutationImportance[MetricValues] | None = None,
+    ) -> EvaluationReport[MetricValues]:
+        """
+        Evaluate one model configuration.
+
+        Parameters
+        ----------
+        parameters : EvaluableParametersLike[LabelScalar, MetricValues]
+            The model configuration.
+        X : NumericArray
+            The feature matrix.
+        y : LabelArray
+            The class labels.
+        importance : PermutationImportance[MetricValues] | None
+            The permutation importance to measure on each test partition, with
+            the model fitted on that fold; None to skip it. Folds where its
+            metric is undefined are left out.
+
+        Returns
+        -------
+        EvaluationReport[MetricValues]
+            The per-fold results and the baseline.
+
+        Raises
+        ------
+        ValueError
+            If the model's kind of scores cannot define the importance metric,
+            which is detected before any training, or for the reasons of the
+            base method.
+        """
+        if importance is not None:
+            self._validate_candidates(
+                {parameters.build_processor().method.value: parameters},
+                importance.metric,
+            )
+        return super().evaluate(parameters, X, y, importance)
+
+    @override
     def compare(
         self,
         candidates: Mapping[str, EvaluableParametersLike[LabelScalar, MetricValues]],
@@ -129,7 +174,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
             kind: ClassScoreKind = processor.score_kind
             if not metric.is_defined_for(kind):
                 raise ValueError(
-                    f"{metric.value} is undefined for candidate {name!r}, which produces {kind.value} scores"
+                    f"{metric.value} is undefined for {name!r}, which produces {kind.value} scores"
                 )
 
     @override

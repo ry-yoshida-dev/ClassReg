@@ -16,6 +16,7 @@ Unit tests for the `classreg.regression` package: data validation, metrics check
 | [`test_processors.py`](test_processors.py) | Tests for fit, predict, and evaluate across all methods. |
 | [`test_extended_methods.py`](test_extended_methods.py) | Tests for sparse, Bayesian, kernel, generalized linear, and isotonic models, and for ensembles. |
 | [`test_splitters.py`](test_splitters.py) | Tests for partition invariants of every splitter. |
+| [`test_permutation_importance.py`](test_permutation_importance.py) | Tests for `PermutationImportance` on processors and in evaluation. |
 | [`test_evaluator.py`](test_evaluator.py) | Tests for `RegressionEvaluator`, reports, comparisons, and absence of test-to-train leakage. |
 
 ## Examples

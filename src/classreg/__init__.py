@@ -17,6 +17,7 @@ from .evaluation import (
     MetricSummary,
     ModelComparison,
     ModelEvaluation,
+    PermutationImportance,
     PredefinedSplitter,
     RankedModel,
     RepeatedGroupHoldoutSplitter,
@@ -25,6 +26,7 @@ from .evaluation import (
     SupervisedEvaluator,
     TimeSeriesSplitter,
 )
+from .feature_importance import FeatureImportance
 from .options import (
     GaussianProcessKernel,
     KNearestNeighborsAlgorithm,
@@ -43,6 +45,7 @@ __all__ = [
     "DatasetSplitter",
     "EvaluationPartition",
     "EvaluationReport",
+    "FeatureImportance",
     "FeatureScaling",
     "FoldEvaluation",
     "GaussianProcessKernel",
@@ -62,6 +65,7 @@ __all__ = [
     "MultilayerPerceptronActivation",
     "MultilayerPerceptronSolver",
     "ParameterValidator",
+    "PermutationImportance",
     "PredefinedSplitter",
     "RandomForestMaxFeatures",
     "RankedModel",

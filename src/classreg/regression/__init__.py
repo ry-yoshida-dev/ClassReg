@@ -16,6 +16,7 @@ from ..evaluation import (
     MetricSummary,
     ModelComparison,
     ModelEvaluation,
+    PermutationImportance,
     PredefinedSplitter,
     RankedModel,
     RepeatedGroupHoldoutSplitter,
@@ -23,6 +24,7 @@ from ..evaluation import (
     RepeatedKFoldSplitter,
     TimeSeriesSplitter,
 )
+from ..feature_importance import FeatureImportance
 from .dataset import RegressionDataset
 from .evaluator import RegressionEvaluator
 from .method import RegressionMethod
@@ -108,6 +110,7 @@ __all__ = [
     "EvaluationReport",
     "ExtraTreeParameters",
     "ExtraTreesParameters",
+    "FeatureImportance",
     "FeatureScaling",
     "FoldEvaluation",
     "GammaParameters",
@@ -152,6 +155,7 @@ __all__ = [
     "NuSVRParameters",
     "OrthogonalMatchingPursuitParameters",
     "PartialLeastSquaresParameters",
+    "PermutationImportance",
     "PoissonParameters",
     "PredefinedSplitter",
     "QuantileParameters",
