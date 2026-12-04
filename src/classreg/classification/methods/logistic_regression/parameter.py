@@ -1,12 +1,14 @@
 from dataclasses import dataclass
 from typing import override
 
-from data_scaler import FeatureScaling
+from data_scaler import FeatureScaling, ScalingKind
 from sklearn.linear_model import LogisticRegression
 
+from ....options import MonotonicConstraint
 from ....parameter_validator import ParameterValidator
 from ....random_state import DEFAULT_RANDOM_STATE
 from ...class_weighting import ClassWeighting
+from ...estimators import SignConstrainedLogisticRegression
 from ...method import ClassificationMethod
 from ...parameter import ClassificationParameters
 from ...processors import ProbabilisticClassificationProcessor
@@ -17,6 +19,12 @@ from .solver import LogisticRegressionSolver
 class LogisticRegressionParameters(ClassificationParameters):
     """
     Parameters for scikit-learn's LogisticRegression.
+
+    With monotonic constraints, ``SignConstrainedLogisticRegression`` is fitted
+    instead: a binary L2 model whose coefficients keep the constrained signs.
+    It requires the L-BFGS solver, which already implies ``l1_ratio`` 0, and a
+    scaling that rescales each feature on its own, since sample-wise scaling
+    mixes the features and breaks monotonicity.
 
     Attributes
     ----------
@@ -34,10 +42,14 @@ class LogisticRegressionParameters(ClassificationParameters):
         Whether to fit an intercept.
     class_weighting : ClassWeighting
         How samples are weighted according to their class.
+    monotonic_constraints : tuple[MonotonicConstraint, ...]
+        One constraint per feature on how the score of the positive class, the
+        later of the two labels in sorted order, moves as the feature grows, in
+        column order; empty for no constraints.
     scaling : FeatureScaling
         Feature scaling; regularization and solvers depend on feature scale.
     random_state : int | None
-        Seed for the solvers that shuffle the data.
+        Seed for the solvers that shuffle the data; unused under constraints.
     """
 
     C: float = 1.0
@@ -47,10 +59,16 @@ class LogisticRegressionParameters(ClassificationParameters):
     tol: float = 1e-4
     is_intercept_fitted: bool = True
     class_weighting: ClassWeighting = ClassWeighting.UNIFORM
+    monotonic_constraints: tuple[MonotonicConstraint, ...] = ()
     scaling: FeatureScaling = FeatureScaling.STANDARD
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "monotonic_constraints",
+            MonotonicConstraint.freeze(self.monotonic_constraints),
+        )
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
@@ -71,6 +89,8 @@ class LogisticRegressionParameters(ClassificationParameters):
         if self.tol < 0:
             raise ValueError("tol must be non-negative")
         self._validate_solver_penalty()
+        if MonotonicConstraint.is_any_constrained(self.monotonic_constraints):
+            self._validate_constrained_setup()
 
     def _validate_solver_penalty(self) -> None:
         match self.solver:
@@ -85,6 +105,14 @@ class LogisticRegressionParameters(ClassificationParameters):
                         f"solver {self.solver.value} requires l1_ratio to be 0"
                     )
 
+    def _validate_constrained_setup(self) -> None:
+        if self.solver is not LogisticRegressionSolver.LBFGS:
+            raise ValueError("monotonic constraints require the lbfgs solver")
+        if self.scaling.kind is ScalingKind.SAMPLE_WISE:
+            raise ValueError(
+                f"monotonic constraints cannot use {self.scaling.value} scaling, which mixes the features of a sample"
+            )
+
     @override
     def build_processor(self) -> ProbabilisticClassificationProcessor:
         """
@@ -95,16 +123,30 @@ class LogisticRegressionParameters(ClassificationParameters):
         ProbabilisticClassificationProcessor
             The processor.
         """
-        estimator: LogisticRegression = LogisticRegression(
-            C=self.C,
-            l1_ratio=self.l1_ratio,
-            solver=self.solver.value,
-            max_iter=self.max_iter,
-            tol=self.tol,
-            fit_intercept=self.is_intercept_fitted,
-            class_weight=self.class_weighting.to_estimator_argument(),
-            random_state=self.random_state,
+        signs: list[int] | None = MonotonicConstraint.to_estimator_arguments(
+            self.monotonic_constraints
         )
+        estimator: LogisticRegression | SignConstrainedLogisticRegression
+        if signs is None:
+            estimator = LogisticRegression(
+                C=self.C,
+                l1_ratio=self.l1_ratio,
+                solver=self.solver.value,
+                max_iter=self.max_iter,
+                tol=self.tol,
+                fit_intercept=self.is_intercept_fitted,
+                class_weight=self.class_weighting.to_estimator_argument(),
+                random_state=self.random_state,
+            )
+        else:
+            estimator = SignConstrainedLogisticRegression(
+                monotonic_cst=signs,
+                C=self.C,
+                max_iter=self.max_iter,
+                tol=self.tol,
+                fit_intercept=self.is_intercept_fitted,
+                class_weight=self.class_weighting.to_estimator_argument(),
+            )
         return ProbabilisticClassificationProcessor(
             method=ClassificationMethod.LOGISTIC_REGRESSION,
             estimator=self.scaling.build_pipeline(estimator),

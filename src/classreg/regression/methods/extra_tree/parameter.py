@@ -4,9 +4,7 @@ from typing import override
 from data_scaler import FeatureScaling
 from sklearn.tree import ExtraTreeRegressor
 
-from ....options import (
-    RandomForestMaxFeatures,
-)
+from ....options import MonotonicConstraint, RandomForestMaxFeatures
 from ....parameter_validator import ParameterValidator
 from ....random_state import DEFAULT_RANDOM_STATE
 from ...method import RegressionMethod
@@ -39,6 +37,9 @@ class ExtraTreeParameters(RegressionParameters):
         Maximum number of leaves; no limit when None.
     ccp_alpha : float
         Complexity parameter for minimal cost-complexity pruning.
+    monotonic_constraints : tuple[MonotonicConstraint, ...]
+        One constraint per feature on how the predicted value moves as the
+        feature grows, in column order; empty for no constraints.
     random_state : int | None
         Seed for feature sampling and split thresholds.
     """
@@ -50,9 +51,15 @@ class ExtraTreeParameters(RegressionParameters):
     max_features: RandomForestMaxFeatures | None = None
     max_leaf_nodes: int | None = None
     ccp_alpha: float = 0.0
+    monotonic_constraints: tuple[MonotonicConstraint, ...] = ()
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "monotonic_constraints",
+            MonotonicConstraint.freeze(self.monotonic_constraints),
+        )
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
@@ -95,6 +102,9 @@ class ExtraTreeParameters(RegressionParameters):
             max_features=None if self.max_features is None else self.max_features.value,
             max_leaf_nodes=self.max_leaf_nodes,
             ccp_alpha=self.ccp_alpha,
+            monotonic_cst=MonotonicConstraint.to_estimator_arguments(
+                self.monotonic_constraints
+            ),
             random_state=self.random_state,
         )
         return RegressionProcessor(

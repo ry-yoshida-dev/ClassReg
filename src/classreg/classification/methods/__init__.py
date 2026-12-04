@@ -4,7 +4,7 @@ from .baseline import BaselineParameters, BaselineStrategy
 from .bernoulli_naive_bayes import BernoulliNaiveBayesParameters
 from .categorical_naive_bayes import CategoricalNaiveBayesParameters
 from .complement_naive_bayes import ComplementNaiveBayesParameters
-from .decision_tree import DecisionTreeParameters
+from .decision_tree import DecisionTreeParameters, MonotonicConstraint
 from .extra_tree import ExtraTreeParameters
 from .extra_trees import ExtraTreesParameters
 from .gaussian_naive_bayes import GaussianNaiveBayesParameters
@@ -81,6 +81,7 @@ __all__: list[str] = [
     "LinearSVCPenalty",
     "LogisticRegressionParameters",
     "LogisticRegressionSolver",
+    "MonotonicConstraint",
     "MultilayerPerceptronActivation",
     "MultilayerPerceptronParameters",
     "MultilayerPerceptronSolver",

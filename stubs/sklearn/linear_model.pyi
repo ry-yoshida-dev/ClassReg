@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, Self
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -9,6 +9,7 @@ class LogisticRegression:
     solver: str
     max_iter: int
     class_weight: Literal["balanced"] | None
+    coef_: NDArray[np.float64]
 
     def __init__(
         self,
@@ -22,6 +23,9 @@ class LogisticRegression:
         solver: str = "lbfgs",
         max_iter: int = 100,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
 
 class LinearRegression:

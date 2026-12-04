@@ -8,6 +8,7 @@ Type stubs for the parts of scikit-learn that `classreg` uses, so that mypy and 
 
 | Component | Description |
 |-----------|-------------|
+| [base.pyi](./base.pyi) | Base classes for estimators that `classreg` implements. |
 | [compose.pyi](./compose.pyi) | Target-transforming regressor wrapper. |
 | [cross_decomposition.pyi](./cross_decomposition.pyi) | Partial least squares. |
 | [datasets.pyi](./datasets.pyi) | Bundled datasets used in tests. |

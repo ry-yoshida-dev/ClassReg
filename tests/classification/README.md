@@ -16,6 +16,7 @@ Unit tests for the `classreg.classification` package: data validation, metrics c
 | [`test_metric_values.py`](test_metric_values.py) | `MetricValues` checked against scikit-learn, including undefined metrics. |
 | [`test_parameter_validation.py`](test_parameter_validation.py) | Parameter range, NaN, and integer validation. |
 | [`test_parameter_forwarding.py`](test_parameter_forwarding.py) | Forwarding of parameters to estimators. |
+| [`test_monotonic_constraints.py`](test_monotonic_constraints.py) | Monotonic constraints on logistic regression and tree models, and `SignConstrainedLogisticRegression` against scikit-learn. |
 | [`test_feature_scaling.py`](test_feature_scaling.py) | `FeatureScaling` pipelines. |
 | [`test_all_processors.py`](test_all_processors.py) | Fit, predict, evaluate, and fitted state across all methods. |
 | [`test_scores.py`](test_scores.py) | Probabilities and margins. |

@@ -12,6 +12,7 @@ Enums for options of scikit-learn estimators that exist identically for classifi
 | [neighbors_metric.py](./neighbors_metric.py) | `KNearestNeighborsMetric` enum. |
 | [neighbors_weighting.py](./neighbors_weighting.py) | `KNearestNeighborsWeighting` enum. |
 | [forest_max_features.py](./forest_max_features.py) | `RandomForestMaxFeatures` enum. |
+| [monotonic_constraint.py](./monotonic_constraint.py) | `MonotonicConstraint` enum, how the prediction may move as a feature grows, for tree models and logistic regression. |
 | [multilayer_perceptron_activation.py](./multilayer_perceptron_activation.py) | `MultilayerPerceptronActivation` enum. |
 | [multilayer_perceptron_solver.py](./multilayer_perceptron_solver.py) | `MultilayerPerceptronSolver` enum. |
 | [gaussian_process_kernel.py](./gaussian_process_kernel.py) | `GaussianProcessKernel` enum that builds covariance kernels. |

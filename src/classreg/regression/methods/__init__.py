@@ -3,7 +3,7 @@ from .automatic_relevance_determination import AutomaticRelevanceDeterminationPa
 from .bagging import BaggingParameters
 from .baseline import BaselineParameters, BaselineStrategy
 from .bayesian_ridge import BayesianRidgeParameters
-from .decision_tree import DecisionTreeParameters
+from .decision_tree import DecisionTreeParameters, MonotonicConstraint
 from .elastic_net import ElasticNetParameters
 from .extra_tree import ExtraTreeParameters
 from .extra_trees import ExtraTreesParameters
@@ -97,6 +97,7 @@ __all__ = [
     "LinearRegressionParameters",
     "LinearSVRLoss",
     "LinearSVRParameters",
+    "MonotonicConstraint",
     "MultilayerPerceptronActivation",
     "MultilayerPerceptronParameters",
     "MultilayerPerceptronSolver",

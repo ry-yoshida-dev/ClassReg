@@ -28,6 +28,7 @@ from ..evaluation import (
 from ..feature_importance import FeatureImportance
 from .class_weighting import ClassWeighting
 from .dataset import ClassificationDataset
+from .estimators import SignConstrainedLogisticRegression
 from .evaluator import ClassificationEvaluator
 from .method import ClassificationMethod
 from .methods import (
@@ -57,6 +58,7 @@ from .methods import (
     LinearSVCPenalty,
     LogisticRegressionParameters,
     LogisticRegressionSolver,
+    MonotonicConstraint,
     MultilayerPerceptronActivation,
     MultilayerPerceptronParameters,
     MultilayerPerceptronSolver,
@@ -148,6 +150,7 @@ __all__ = [
     "MetricValues",
     "ModelComparison",
     "ModelEvaluation",
+    "MonotonicConstraint",
     "MultilayerPerceptronActivation",
     "MultilayerPerceptronParameters",
     "MultilayerPerceptronSolver",
@@ -172,6 +175,7 @@ __all__ = [
     "SVCParameters",
     "SVMGamma",
     "SVMKernel",
+    "SignConstrainedLogisticRegression",
     "StackingParameters",
     "StochasticGradientDescentLoss",
     "StochasticGradientDescentParameters",

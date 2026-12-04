@@ -18,6 +18,7 @@ class DecisionTreeClassifier:
         max_leaf_nodes: int | None = None,
         class_weight: Literal["balanced"] | None = None,
         ccp_alpha: float = 0.0,
+        monotonic_cst: list[int] | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
 
@@ -35,6 +36,7 @@ class DecisionTreeRegressor:
         random_state: int | None = None,
         max_leaf_nodes: int | None = None,
         ccp_alpha: float = 0.0,
+        monotonic_cst: list[int] | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
@@ -54,6 +56,7 @@ class ExtraTreeClassifier:
         max_leaf_nodes: int | None = None,
         ccp_alpha: float = 0.0,
         class_weight: Literal["balanced"] | None = None,
+        monotonic_cst: list[int] | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
 
@@ -72,5 +75,6 @@ class ExtraTreeRegressor:
         random_state: int | None = None,
         max_leaf_nodes: int | None = None,
         ccp_alpha: float = 0.0,
+        monotonic_cst: list[int] | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...

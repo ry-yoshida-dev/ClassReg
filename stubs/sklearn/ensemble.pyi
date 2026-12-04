@@ -21,6 +21,7 @@ class RandomForestClassifier:
         n_jobs: int | None = None,
         random_state: int | None = None,
         class_weight: Literal["balanced"] | None = None,
+        monotonic_cst: list[int] | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
 
@@ -44,6 +45,7 @@ class HistGradientBoostingClassifier:
         tol: float = 1e-7,
         random_state: int | None = None,
         class_weight: Literal["balanced"] | None = None,
+        monotonic_cst: list[int] | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
 
@@ -64,6 +66,7 @@ class RandomForestRegressor:
         bootstrap: bool = True,
         n_jobs: int | None = None,
         random_state: int | None = None,
+        monotonic_cst: list[int] | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
@@ -88,6 +91,7 @@ class HistGradientBoostingRegressor:
         n_iter_no_change: int = 10,
         tol: float = 1e-7,
         random_state: int | None = None,
+        monotonic_cst: list[int] | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
@@ -109,6 +113,7 @@ class ExtraTreesClassifier:
         n_jobs: int | None = None,
         random_state: int | None = None,
         class_weight: Literal["balanced"] | None = None,
+        monotonic_cst: list[int] | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
 
@@ -129,6 +134,7 @@ class ExtraTreesRegressor:
         bootstrap: bool = False,
         n_jobs: int | None = None,
         random_state: int | None = None,
+        monotonic_cst: list[int] | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 

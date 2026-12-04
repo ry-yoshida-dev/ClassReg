@@ -4,6 +4,7 @@ from typing import override
 from data_scaler import FeatureScaling
 from sklearn.tree import DecisionTreeClassifier
 
+from ....options import MonotonicConstraint
 from ....parameter_validator import ParameterValidator
 from ....random_state import DEFAULT_RANDOM_STATE
 from ...class_weighting import ClassWeighting
@@ -34,6 +35,11 @@ class DecisionTreeParameters(ClassificationParameters):
         Complexity parameter for minimal cost-complexity pruning.
     class_weighting : ClassWeighting
         How samples are weighted according to their class.
+    monotonic_constraints : tuple[MonotonicConstraint, ...]
+        One constraint per feature on how the score of the positive class, the
+        later of the two labels in sorted order, moves as the feature grows, in
+        column order; empty for no constraints. Constraints require binary
+        labels.
     random_state : int | None
         Seed for tie-breaking between equally good splits.
     """
@@ -45,9 +51,15 @@ class DecisionTreeParameters(ClassificationParameters):
     max_leaf_nodes: int | None = None
     ccp_alpha: float = 0.0
     class_weighting: ClassWeighting = ClassWeighting.UNIFORM
+    monotonic_constraints: tuple[MonotonicConstraint, ...] = ()
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "monotonic_constraints",
+            MonotonicConstraint.freeze(self.monotonic_constraints),
+        )
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
@@ -90,6 +102,9 @@ class DecisionTreeParameters(ClassificationParameters):
             max_leaf_nodes=self.max_leaf_nodes,
             ccp_alpha=self.ccp_alpha,
             class_weight=self.class_weighting.to_estimator_argument(),
+            monotonic_cst=MonotonicConstraint.to_estimator_arguments(
+                self.monotonic_constraints
+            ),
             random_state=self.random_state,
         )
         return ProbabilisticClassificationProcessor(

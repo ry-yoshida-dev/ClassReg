@@ -4,7 +4,7 @@ from typing import override
 from data_scaler import FeatureScaling
 from sklearn.ensemble import RandomForestRegressor
 
-from ....options import RandomForestMaxFeatures
+from ....options import MonotonicConstraint, RandomForestMaxFeatures
 from ....parameter_validator import ParameterValidator
 from ....random_state import DEFAULT_RANDOM_STATE
 from ...method import RegressionMethod
@@ -36,6 +36,9 @@ class RandomForestParameters(RegressionParameters):
         Whether each tree is trained on a bootstrap sample.
     n_jobs : int | None
         Number of parallel jobs.
+    monotonic_constraints : tuple[MonotonicConstraint, ...]
+        One constraint per feature on how the predicted value moves as the
+        feature grows, in column order; empty for no constraints.
     random_state : int | None
         Seed for bootstrapping and feature sampling.
     """
@@ -48,9 +51,15 @@ class RandomForestParameters(RegressionParameters):
     max_features: RandomForestMaxFeatures | None = None
     is_bootstrapped: bool = True
     n_jobs: int | None = None
+    monotonic_constraints: tuple[MonotonicConstraint, ...] = ()
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "monotonic_constraints",
+            MonotonicConstraint.freeze(self.monotonic_constraints),
+        )
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
@@ -90,6 +99,9 @@ class RandomForestParameters(RegressionParameters):
             max_features=None if self.max_features is None else self.max_features.value,
             bootstrap=self.is_bootstrapped,
             n_jobs=self.n_jobs,
+            monotonic_cst=MonotonicConstraint.to_estimator_arguments(
+                self.monotonic_constraints
+            ),
             random_state=self.random_state,
         )
         return RegressionProcessor(

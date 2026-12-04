@@ -18,4 +18,5 @@ Classification on top of the shared foundation. `methods/` holds parameter class
 | [evaluator.py](./evaluator.py) | `ClassificationEvaluator`, with stratified folds and a class prior baseline by default. |
 | [processors/](./processors/README.md) | Concrete processors, split by the type of per-class scores. |
 | [methods/](./methods/README.md) | Per-method parameter classes and enums. |
+| [estimators/](./estimators/README.md) | scikit-learn compatible classifiers implemented here, built by parameter classes. |
 | [metrics/](./metrics/README.md) | Performance metrics computed from labels and scores. |

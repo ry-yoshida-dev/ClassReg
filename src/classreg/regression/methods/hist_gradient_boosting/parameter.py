@@ -4,6 +4,7 @@ from typing import override
 from data_scaler import FeatureScaling
 from sklearn.ensemble import HistGradientBoostingRegressor
 
+from ....options import MonotonicConstraint
 from ....parameter_validator import ParameterValidator
 from ....random_state import DEFAULT_RANDOM_STATE
 from ...method import RegressionMethod
@@ -47,6 +48,9 @@ class HistGradientBoostingParameters(RegressionParameters):
         Iterations without improvement before early stopping.
     tol : float
         Minimum improvement counted by early stopping.
+    monotonic_constraints : tuple[MonotonicConstraint, ...]
+        One constraint per feature on how the predicted value moves as the
+        feature grows, in column order; empty for no constraints.
     random_state : int | None
         Seed for binning subsampling and the early stopping split.
     """
@@ -63,9 +67,15 @@ class HistGradientBoostingParameters(RegressionParameters):
     validation_fraction: float = 0.1
     n_iter_no_change: int = 10
     tol: float = 1e-7
+    monotonic_constraints: tuple[MonotonicConstraint, ...] = ()
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "monotonic_constraints",
+            MonotonicConstraint.freeze(self.monotonic_constraints),
+        )
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
@@ -128,6 +138,9 @@ class HistGradientBoostingParameters(RegressionParameters):
             validation_fraction=self.validation_fraction,
             n_iter_no_change=self.n_iter_no_change,
             tol=self.tol,
+            monotonic_cst=MonotonicConstraint.to_estimator_arguments(
+                self.monotonic_constraints
+            ),
             random_state=self.random_state,
         )
         return RegressionProcessor(

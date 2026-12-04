@@ -4,6 +4,7 @@ from typing import override
 from data_scaler import FeatureScaling
 from sklearn.tree import DecisionTreeRegressor
 
+from ....options import MonotonicConstraint
 from ....parameter_validator import ParameterValidator
 from ....random_state import DEFAULT_RANDOM_STATE
 from ...method import RegressionMethod
@@ -31,6 +32,9 @@ class DecisionTreeParameters(RegressionParameters):
         Maximum number of leaves; no limit when None.
     ccp_alpha : float
         Complexity parameter for minimal cost-complexity pruning.
+    monotonic_constraints : tuple[MonotonicConstraint, ...]
+        One constraint per feature on how the predicted value moves as the
+        feature grows, in column order; empty for no constraints.
     random_state : int | None
         Seed for tie-breaking between equally good splits.
     """
@@ -41,9 +45,15 @@ class DecisionTreeParameters(RegressionParameters):
     min_samples_leaf: int = 1
     max_leaf_nodes: int | None = None
     ccp_alpha: float = 0.0
+    monotonic_constraints: tuple[MonotonicConstraint, ...] = ()
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "monotonic_constraints",
+            MonotonicConstraint.freeze(self.monotonic_constraints),
+        )
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
@@ -85,6 +95,9 @@ class DecisionTreeParameters(RegressionParameters):
             min_samples_leaf=self.min_samples_leaf,
             max_leaf_nodes=self.max_leaf_nodes,
             ccp_alpha=self.ccp_alpha,
+            monotonic_cst=MonotonicConstraint.to_estimator_arguments(
+                self.monotonic_constraints
+            ),
             random_state=self.random_state,
         )
         return RegressionProcessor(
