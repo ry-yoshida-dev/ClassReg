@@ -7,13 +7,14 @@ from typing import Self
 import numpy as np
 from numpy.typing import NDArray
 
-from .types import IndexArray, NumericArray
+from .sample_weight_validator import SampleWeightValidator
+from .types import IndexArray, NumericArray, WeightArray
 
 
 @dataclass(frozen=True, eq=False)
 class SupervisedDataset[TargetT: np.generic](ABC):
     """
-    Validated pair of feature matrix and targets.
+    Validated feature matrix and targets, with optional per-sample weights.
 
     Subclasses define which target types are valid.
 
@@ -23,25 +24,35 @@ class SupervisedDataset[TargetT: np.generic](ABC):
         Feature matrix with shape (n_samples, n_features).
     y : NDArray[TargetT]
         Targets with shape (n_samples,).
+    sample_weight : WeightArray | None
+        Non-negative weights with shape (n_samples,); None to weight all
+        samples equally. A weight scales the sample's contribution to
+        training and to metrics, so a weight of 2 counts like a duplicated
+        sample and a weight of 0 leaves it out.
 
     Raises
     ------
     TypeError
-        If the features or targets have an unsupported type.
+        If the features, targets, or weights have an unsupported type.
     ValueError
-        If the shapes are invalid or inconsistent, or a target is invalid.
+        If the shapes are invalid or inconsistent, a target is invalid, or a
+        weight is negative or not finite.
     """
 
     X: NumericArray
     y: NDArray[TargetT]
+    sample_weight: WeightArray | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "X", np.asarray(self.X))
         object.__setattr__(self, "y", np.asarray(self.y))
+        if self.sample_weight is not None:
+            object.__setattr__(self, "sample_weight", np.asarray(self.sample_weight))
         self._validate_features()
         self._validate_target_type()
         self._validate_target_shape()
         self._validate_target_values()
+        self._validate_sample_weight()
 
     @property
     def num_samples(self) -> int:
@@ -69,7 +80,13 @@ class SupervisedDataset[TargetT: np.generic](ABC):
         Self
             The selected samples.
         """
-        return type(self)(X=self.X[indices], y=self.y[indices])
+        return type(self)(
+            X=self.X[indices],
+            y=self.y[indices],
+            sample_weight=(
+                None if self.sample_weight is None else self.sample_weight[indices]
+            ),
+        )
 
     def _validate_features(self) -> None:
         if not np.issubdtype(self.X.dtype, np.integer) and not np.issubdtype(
@@ -88,6 +105,10 @@ class SupervisedDataset[TargetT: np.generic](ABC):
             raise ValueError(
                 f"X and y must have the same length, got {self.X.shape[0]} and {self.y.shape[0]}"
             )
+
+    def _validate_sample_weight(self) -> None:
+        if self.sample_weight is not None:
+            SampleWeightValidator.validate(self.sample_weight, self.y.shape)
 
     @abstractmethod
     def _validate_target_type(self) -> None: ...

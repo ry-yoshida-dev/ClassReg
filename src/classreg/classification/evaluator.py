@@ -27,7 +27,7 @@ from .metrics import (
     MetricValues,
 )
 from .processor import ClassificationProcessor
-from .types import LabelArray, LabelScalar, NumericArray
+from .types import LabelArray, LabelScalar, NumericArray, WeightArray
 
 
 @dataclass(frozen=True)
@@ -48,6 +48,8 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
         The strategy that partitions the dataset.
     baseline : EvaluableParametersLike[LabelScalar, MetricValues] | None
         The reference model evaluated on the same splits; None to skip it.
+    sample_weight_scope : SampleWeightScope
+        Where per-sample weights apply, when they are given.
     """
 
     splitter: DatasetSplitter = field(default_factory=StratifiedKFoldSplitter)
@@ -86,6 +88,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
         X: NumericArray,
         y: LabelArray,
         importance: PermutationImportance[MetricValues] | None = None,
+        sample_weight: WeightArray | None = None,
     ) -> EvaluationReport[MetricValues]:
         """
         Evaluate one model configuration.
@@ -102,6 +105,9 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
             The permutation importance to measure on each test partition, with
             the model fitted on that fold; None to skip it. Folds where its
             metric is undefined are left out.
+        sample_weight : WeightArray | None
+            Non-negative per-sample weights, applied as sample_weight_scope
+            says; None to weight all samples equally.
 
         Returns
         -------
@@ -120,7 +126,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
                 {parameters.build_processor().method.value: parameters},
                 importance.metric,
             )
-        return super().evaluate(parameters, X, y, importance)
+        return super().evaluate(parameters, X, y, importance, sample_weight)
 
     @override
     def compare(
@@ -129,6 +135,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
         X: NumericArray,
         y: LabelArray,
         metric: MetricLike[MetricValues] = ClassificationMetric.MACRO_F1,
+        sample_weight: WeightArray | None = None,
     ) -> ModelComparison[MetricValues]:
         """
         Rank model configurations evaluated on identical splits.
@@ -143,6 +150,9 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
             The class labels.
         metric : MetricLike[MetricValues]
             The metric to rank by, using its mean over the test partitions.
+        sample_weight : WeightArray | None
+            Non-negative per-sample weights, applied as sample_weight_scope
+            says; None to weight all samples equally.
 
         Returns
         -------
@@ -156,7 +166,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
             detected before any training, or for the reasons of the base method.
         """
         self._validate_candidates(candidates, metric)
-        return super().compare(candidates, X, y, metric)
+        return super().compare(candidates, X, y, metric, sample_weight)
 
     @staticmethod
     def _validate_candidates(
@@ -178,8 +188,10 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
                 )
 
     @override
-    def _build_dataset(self, X: NumericArray, y: LabelArray) -> ClassificationDataset:
-        return ClassificationDataset(X=X, y=y)
+    def _build_dataset(
+        self, X: NumericArray, y: LabelArray, sample_weight: WeightArray | None
+    ) -> ClassificationDataset:
+        return ClassificationDataset(X=X, y=y, sample_weight=sample_weight)
 
     @override
     def _list_metrics(self) -> tuple[MetricLike[MetricValues], ...]:

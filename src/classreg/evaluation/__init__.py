@@ -30,6 +30,7 @@ from .protocols import (
 )
 from .ranked_model import RankedModel
 from .report import EvaluationReport
+from .sample_weight_scope import SampleWeightScope
 
 __all__ = [
     "DataSplit",
@@ -57,6 +58,7 @@ __all__ = [
     "RepeatedGroupHoldoutSplitter",
     "RepeatedHoldoutSplitter",
     "RepeatedKFoldSplitter",
+    "SampleWeightScope",
     "SupervisedEvaluator",
     "TimeSeriesSplitter",
 ]

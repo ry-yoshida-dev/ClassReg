@@ -15,7 +15,7 @@ from ..evaluation import (
 from .dataset import RegressionDataset
 from .methods import BaselineParameters
 from .metrics import MetricValues, RegressionMetric
-from .types import NumericArray, TargetArray, TargetScalar
+from .types import NumericArray, TargetArray, TargetScalar, WeightArray
 
 
 @dataclass(frozen=True)
@@ -29,6 +29,8 @@ class RegressionEvaluator(SupervisedEvaluator[TargetScalar, MetricValues]):
         The strategy that partitions the dataset.
     baseline : EvaluableParametersLike[TargetScalar, MetricValues] | None
         The reference model evaluated on the same splits; None to skip it.
+    sample_weight_scope : SampleWeightScope
+        Where per-sample weights apply, when they are given.
     """
 
     splitter: DatasetSplitter = field(default_factory=KFoldSplitter)
@@ -43,6 +45,7 @@ class RegressionEvaluator(SupervisedEvaluator[TargetScalar, MetricValues]):
         X: NumericArray,
         y: TargetArray,
         metric: MetricLike[MetricValues] = RegressionMetric.RMSE,
+        sample_weight: WeightArray | None = None,
     ) -> ModelComparison[MetricValues]:
         """
         Rank model configurations evaluated on identical splits.
@@ -57,17 +60,22 @@ class RegressionEvaluator(SupervisedEvaluator[TargetScalar, MetricValues]):
             The target values.
         metric : MetricLike[MetricValues]
             The metric to rank by, using its mean over the test partitions.
+        sample_weight : WeightArray | None
+            Non-negative per-sample weights, applied as sample_weight_scope
+            says; None to weight all samples equally.
 
         Returns
         -------
         ModelComparison[MetricValues]
             The candidates, best first.
         """
-        return super().compare(candidates, X, y, metric)
+        return super().compare(candidates, X, y, metric, sample_weight)
 
     @override
-    def _build_dataset(self, X: NumericArray, y: TargetArray) -> RegressionDataset:
-        return RegressionDataset(X=X, y=y)
+    def _build_dataset(
+        self, X: NumericArray, y: TargetArray, sample_weight: WeightArray | None
+    ) -> RegressionDataset:
+        return RegressionDataset(X=X, y=y, sample_weight=sample_weight)
 
     @override
     def _list_metrics(self) -> tuple[MetricLike[MetricValues], ...]:

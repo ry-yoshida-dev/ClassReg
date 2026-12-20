@@ -5,7 +5,14 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import NDArray
 
-from ..types import BoolArray, FloatArray, GroupArray, IndexArray, NumericArray
+from ..types import (
+    BoolArray,
+    FloatArray,
+    GroupArray,
+    IndexArray,
+    NumericArray,
+    WeightArray,
+)
 
 type LabelScalar = np.integer | np.bool_ | np.str_
 type LabelArray = NDArray[LabelScalar]
@@ -22,4 +29,5 @@ __all__ = [
     "LabelArray",
     "LabelScalar",
     "NumericArray",
+    "WeightArray",
 ]

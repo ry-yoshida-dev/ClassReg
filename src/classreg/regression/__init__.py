@@ -22,6 +22,7 @@ from ..evaluation import (
     RepeatedGroupHoldoutSplitter,
     RepeatedHoldoutSplitter,
     RepeatedKFoldSplitter,
+    SampleWeightScope,
     TimeSeriesSplitter,
 )
 from ..feature_importance import FeatureImportance
@@ -179,6 +180,7 @@ __all__ = [
     "SVMGamma",
     "SVMKernel",
     "SVRParameters",
+    "SampleWeightScope",
     "StackingParameters",
     "StochasticGradientDescentLoss",
     "StochasticGradientDescentParameters",

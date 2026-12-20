@@ -3,7 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import override
 
-from ..dataset import ClassificationDataset
 from ..metrics import ClassScoreKind, ClassScores
 from ..processor import ClassificationProcessor
 from ..types import LabelArray, NumericArray
@@ -69,10 +68,6 @@ class ProbabilisticClassificationProcessor(ClassificationProcessor):
             If fit has not completed successfully yet.
         """
         return self._compute_class_scores(X)
-
-    @override
-    def _fit_estimator(self, dataset: ClassificationDataset) -> None:
-        _ = self.estimator.fit(dataset.X, dataset.y)
 
     @override
     def _predict_labels(self, X: NumericArray) -> LabelArray:

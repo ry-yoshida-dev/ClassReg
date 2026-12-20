@@ -7,10 +7,11 @@ from typing import cast
 import numpy as np
 from sklearn.exceptions import NotFittedError
 
+from ..sample_weight_router import SampleWeightRouter
 from .dataset import ClassificationDataset
 from .method import ClassificationMethod
 from .metrics import ClassScoreKind, ClassScores, MetricValues
-from .types import FloatArray, LabelArray, NumericArray
+from .types import FloatArray, LabelArray, NumericArray, WeightArray
 
 
 @dataclass(eq=False)
@@ -32,7 +33,12 @@ class ClassificationProcessor(ABC):
     method: ClassificationMethod
     _fitted_classes: LabelArray | None = field(default=None, init=False, repr=False)
 
-    def fit(self, X: NumericArray, y: LabelArray) -> None:
+    def fit(
+        self,
+        X: NumericArray,
+        y: LabelArray,
+        sample_weight: WeightArray | None = None,
+    ) -> None:
         """
         Fit the classifier.
 
@@ -42,20 +48,38 @@ class ClassificationProcessor(ABC):
             The feature matrix with shape (n_samples, n_features).
         y : LabelArray
             The class labels with shape (n_samples,).
+        sample_weight : WeightArray | None
+            Non-negative per-sample weights with shape (n_samples,); None to
+            weight all samples equally. Feature scaling uses them when it can:
+            standardization does, while scaling by ranges or quantiles does not.
 
         Raises
         ------
         TypeError
-            If the features are not numeric or the labels are not discrete.
+            If the features are not numeric, the labels are not discrete, or
+            the weights are not numeric.
         ValueError
-            If the shapes are invalid or y contains fewer than two classes.
+            If the shapes are invalid, y contains fewer than two classes among
+            the samples of positive weight, the weights are invalid, or the
+            method does not support weights.
         """
         self._fitted_classes = None
-        dataset: ClassificationDataset = ClassificationDataset(X=X, y=y)
+        dataset: ClassificationDataset = ClassificationDataset(
+            X=X, y=y, sample_weight=sample_weight
+        )
         classes: LabelArray = dataset.classes
-        if classes.size < 2:
-            raise ValueError(f"y must contain at least 2 classes, got {classes.size}")
-        self._fit_estimator(dataset)
+        weighted_classes: LabelArray = (
+            classes
+            if dataset.sample_weight is None
+            else np.unique(dataset.y[dataset.sample_weight > 0])
+        )
+        if weighted_classes.size < 2:
+            raise ValueError(
+                f"y must contain at least 2 classes, got {weighted_classes.size}"
+            )
+        SampleWeightRouter.fit(
+            self.underlying_estimator, dataset.X, dataset.y, dataset.sample_weight
+        )
         classes.setflags(write=False)
         self._fitted_classes = classes
 
@@ -70,6 +94,18 @@ class ClassificationProcessor(ABC):
         object
             The underlying estimator.
         """
+
+    @property
+    def is_sample_weight_supported(self) -> bool:
+        """
+        Check whether fit accepts per-sample weights.
+
+        Returns
+        -------
+        bool
+            True if the method can be trained with weights.
+        """
+        return SampleWeightRouter.is_supported(self.underlying_estimator)
 
     @property
     @abstractmethod
@@ -165,7 +201,12 @@ class ClassificationProcessor(ABC):
         _ = self.classes
         return self._predict_labels(X)
 
-    def evaluate(self, X: NumericArray, y: LabelArray) -> MetricValues:
+    def evaluate(
+        self,
+        X: NumericArray,
+        y: LabelArray,
+        sample_weight: WeightArray | None = None,
+    ) -> MetricValues:
         """
         Measure the performance of the fitted classifier on labeled data.
 
@@ -175,6 +216,10 @@ class ClassificationProcessor(ABC):
             The feature matrix.
         y : LabelArray
             The true class labels.
+        sample_weight : WeightArray | None
+            Non-negative per-sample weights of the metrics; None to weight all
+            samples equally. Works for every method, whether or not it was
+            trained with weights.
 
         Returns
         -------
@@ -186,19 +231,21 @@ class ClassificationProcessor(ABC):
         NotFittedError
             If fit has not completed successfully yet.
         TypeError
-            If the features are not numeric or the labels are not discrete.
+            If the features are not numeric, the labels are not discrete, or
+            the weights are not numeric.
         ValueError
-            If the shapes are invalid or y contains labels unseen during fit.
+            If the shapes are invalid, y contains labels unseen during fit, or
+            the weights are invalid.
         """
-        dataset: ClassificationDataset = ClassificationDataset(X=X, y=y)
+        dataset: ClassificationDataset = ClassificationDataset(
+            X=X, y=y, sample_weight=sample_weight
+        )
         return MetricValues.compute(
             y_true=dataset.y,
             y_pred=self.predict(dataset.X),
             scores=self._compute_class_scores(dataset.X),
+            sample_weight=dataset.sample_weight,
         )
-
-    @abstractmethod
-    def _fit_estimator(self, dataset: ClassificationDataset) -> None: ...
 
     @abstractmethod
     def _predict_labels(self, X: NumericArray) -> LabelArray: ...

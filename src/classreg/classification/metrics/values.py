@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import cast
 
 import numpy as np
+from numpy.typing import NDArray
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
@@ -14,7 +15,15 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-from ..types import BoolArray, ClassLabel, CountArray, FloatArray, LabelArray
+from ...sample_weight_validator import SampleWeightValidator
+from ..types import (
+    BoolArray,
+    ClassLabel,
+    CountArray,
+    FloatArray,
+    LabelArray,
+    WeightArray,
+)
 from .class_score_kind import ClassScoreKind
 from .class_scores import ClassScores
 from .confusion_matrix import ConfusionMatrix
@@ -29,10 +38,14 @@ class MetricValues:
     Macro averages run over the classes that occur in the true or predicted
     labels, so a class absent from both does not distort them.
 
+    With sample weights, samples of weight 0 are left out and the other samples
+    count in proportion to their weight, in every metric except the confusion
+    matrix and the per-class support, which stay counts of samples.
+
     Attributes
     ----------
     num_samples : int
-        Number of evaluated samples.
+        Number of evaluated samples, those with a positive weight.
     accuracy : float
         Fraction of correct predictions.
     balanced_accuracy : float
@@ -44,7 +57,7 @@ class MetricValues:
     macro_f1 : float
         Unweighted mean F1.
     weighted_f1 : float
-        Support-weighted mean F1.
+        Mean F1 weighted by the total sample weight of each true class.
     matthews_correlation : float | None
         Matthews correlation coefficient; None for a single sample or when only
         one class occurs.
@@ -85,6 +98,7 @@ class MetricValues:
         y_true: LabelArray,
         y_pred: LabelArray,
         scores: ClassScores,
+        sample_weight: WeightArray | None = None,
     ) -> MetricValues:
         """
         Compute all metrics from labels and per-class scores.
@@ -97,6 +111,9 @@ class MetricValues:
             The predicted labels with shape (n_samples,).
         scores : ClassScores
             The per-class scores with shape (n_samples, n_classes).
+        sample_weight : WeightArray | None
+            Non-negative weights with shape (n_samples,), at least one of them
+            positive; None to weight all samples equally.
 
         Returns
         -------
@@ -105,43 +122,63 @@ class MetricValues:
 
         Raises
         ------
+        TypeError
+            If the weights are not numeric.
         ValueError
-            If the inputs are empty or misaligned, or if a label is not one of
-            the scored classes.
+            If the inputs are empty or misaligned, if a label is not one of
+            the scored classes, or if a weight is negative or not finite or
+            none is positive.
         """
-        cls._validate_inputs(y_true, y_pred, scores)
-        classes: LabelArray = scores.classes
+        cls._validate_inputs(y_true, y_pred, scores, sample_weight)
+        weights: WeightArray | None = None
+        if sample_weight is not None:
+            is_evaluated: BoolArray = sample_weight > 0
+            y_true = y_true[is_evaluated]
+            y_pred = y_pred[is_evaluated]
+            scores = ClassScores(
+                classes=scores.classes,
+                values=scores.values[is_evaluated],
+                kind=scores.kind,
+            )
+            weights = sample_weight[is_evaluated]
         matrix: ConfusionMatrix = ConfusionMatrix.from_predictions(
-            y_true, y_pred, classes
-        )
-        per_class: tuple[PerClassMetrics, ...] = cls._compute_per_class(
-            y_true, y_pred, scores
+            y_true, y_pred, scores.classes
         )
         support: CountArray = matrix.counts.sum(axis=1)
         predicted: CountArray = matrix.counts.sum(axis=0)
+        precision: FloatArray
+        recall: FloatArray
+        f1: FloatArray
+        class_weight: NDArray[np.integer | np.floating]
+        precision, recall, f1, class_weight = precision_recall_fscore_support(
+            y_true,
+            y_pred,
+            labels=scores.classes,
+            average=None,
+            zero_division=0,
+            sample_weight=weights,
+        )
+        per_class: tuple[PerClassMetrics, ...] = cls._build_per_class(
+            y_true, scores, weights, precision, recall, f1, support
+        )
         is_class_active: BoolArray = (support > 0) | (predicted > 0)
-        f1: FloatArray = np.array([item.f1 for item in per_class], dtype=np.float64)
         return cls(
             num_samples=y_true.size,
-            accuracy=float(accuracy_score(y_true, y_pred)),
-            balanced_accuracy=cls._compute_balanced_accuracy(matrix),
-            macro_precision=cls._mean_over_active(
-                [item.precision for item in per_class], is_class_active
+            accuracy=float(accuracy_score(y_true, y_pred, sample_weight=weights)),
+            balanced_accuracy=float(np.mean(recall[support > 0])),
+            macro_precision=cls._mean_over_active(precision, is_class_active),
+            macro_recall=cls._mean_over_active(recall, is_class_active),
+            macro_f1=cls._mean_over_active(f1, is_class_active),
+            weighted_f1=float(np.average(f1, weights=class_weight)),
+            matthews_correlation=cls._compute_matthews_correlation(
+                y_true, y_pred, weights
             ),
-            macro_recall=cls._mean_over_active(
-                [item.recall for item in per_class], is_class_active
-            ),
-            macro_f1=cls._mean_over_active(
-                [item.f1 for item in per_class], is_class_active
-            ),
-            weighted_f1=float(np.average(f1, weights=support)),
-            matthews_correlation=cls._compute_matthews_correlation(y_true, y_pred),
-            cohen_kappa=cls._compute_cohen_kappa(y_true, y_pred),
+            cohen_kappa=cls._compute_cohen_kappa(y_true, y_pred, weights),
             roc_auc=cls._mean_of_defined([item.roc_auc for item in per_class]),
             average_precision=cls._mean_of_defined(
                 [item.average_precision for item in per_class]
             ),
-            log_loss=cls._compute_log_loss(y_true, scores),
+            log_loss=cls._compute_log_loss(y_true, scores, weights),
             per_class=per_class,
             confusion_matrix=matrix,
         )
@@ -151,6 +188,7 @@ class MetricValues:
         y_true: LabelArray,
         y_pred: LabelArray,
         scores: ClassScores,
+        sample_weight: WeightArray | None,
     ) -> None:
         if y_true.ndim != 1 or y_true.size == 0:
             raise ValueError(f"y_true must be non-empty and 1-D, got {y_true.shape}")
@@ -168,24 +206,20 @@ class MetricValues:
                 raise ValueError(
                     f"{name} contains labels the classifier was not fitted on: {unknown.tolist()}"
                 )
+        if sample_weight is not None:
+            SampleWeightValidator.validate(sample_weight, y_true.shape)
+            SampleWeightValidator.require_positive(sample_weight)
 
     @staticmethod
-    def _compute_per_class(
+    def _build_per_class(
         y_true: LabelArray,
-        y_pred: LabelArray,
         scores: ClassScores,
+        weights: WeightArray | None,
+        precision: FloatArray,
+        recall: FloatArray,
+        f1: FloatArray,
+        support: CountArray,
     ) -> tuple[PerClassMetrics, ...]:
-        precision: FloatArray
-        recall: FloatArray
-        f1: FloatArray
-        support: CountArray
-        precision, recall, f1, support = precision_recall_fscore_support(
-            y_true,
-            y_pred,
-            labels=scores.classes,
-            average=None,
-            zero_division=0,
-        )
         labels: list[ClassLabel] = cast(list[ClassLabel], scores.classes.tolist())
         precisions: list[float] = cast(list[float], precision.tolist())
         recalls: list[float] = cast(list[float], recall.tolist())
@@ -199,64 +233,70 @@ class MetricValues:
                 f1=f1_scores[position],
                 support=supports[position],
                 roc_auc=MetricValues._compute_roc_auc(
-                    np.equal(y_true, label), scores.values[:, position]
+                    np.equal(y_true, label), scores.values[:, position], weights
                 ),
                 average_precision=MetricValues._compute_average_precision(
-                    np.equal(y_true, label), scores.values[:, position]
+                    np.equal(y_true, label), scores.values[:, position], weights
                 ),
             )
             for position, label in enumerate(labels)
         )
 
     @staticmethod
-    def _compute_roc_auc(is_positive: BoolArray, scores: FloatArray) -> float | None:
+    def _compute_roc_auc(
+        is_positive: BoolArray, scores: FloatArray, weights: WeightArray | None
+    ) -> float | None:
         num_positive: int = int(np.count_nonzero(is_positive))
         if num_positive == 0 or num_positive == is_positive.size:
             return None
-        return float(roc_auc_score(is_positive, scores))
+        return float(roc_auc_score(is_positive, scores, sample_weight=weights))
 
     @staticmethod
     def _compute_average_precision(
-        is_positive: BoolArray, scores: FloatArray
+        is_positive: BoolArray, scores: FloatArray, weights: WeightArray | None
     ) -> float | None:
         if is_positive.size < 2 or not np.any(is_positive):
             return None
-        return float(average_precision_score(is_positive, scores))
-
-    @staticmethod
-    def _compute_balanced_accuracy(matrix: ConfusionMatrix) -> float:
-        support: CountArray = matrix.counts.sum(axis=1)
-        is_present: BoolArray = support > 0
-        recalls: FloatArray = (
-            np.diagonal(matrix.counts)[is_present] / support[is_present]
+        return float(
+            average_precision_score(is_positive, scores, sample_weight=weights)
         )
-        return float(np.mean(recalls))
 
     @staticmethod
     def _compute_matthews_correlation(
-        y_true: LabelArray, y_pred: LabelArray
+        y_true: LabelArray, y_pred: LabelArray, weights: WeightArray | None
     ) -> float | None:
         if y_true.size < 2 or np.union1d(y_true, y_pred).size < 2:
             return None
-        return float(matthews_corrcoef(y_true, y_pred))
+        return float(matthews_corrcoef(y_true, y_pred, sample_weight=weights))
 
     @staticmethod
-    def _compute_cohen_kappa(y_true: LabelArray, y_pred: LabelArray) -> float | None:
+    def _compute_cohen_kappa(
+        y_true: LabelArray, y_pred: LabelArray, weights: WeightArray | None
+    ) -> float | None:
         if y_true.size < 2 or np.union1d(y_true, y_pred).size < 2:
             return None
-        return float(cohen_kappa_score(y_true, y_pred))
+        return float(cohen_kappa_score(y_true, y_pred, sample_weight=weights))
 
     @staticmethod
-    def _compute_log_loss(y_true: LabelArray, scores: ClassScores) -> float | None:
+    def _compute_log_loss(
+        y_true: LabelArray, scores: ClassScores, weights: WeightArray | None
+    ) -> float | None:
         match scores.kind:
             case ClassScoreKind.PROBABILITY:
-                return float(log_loss(y_true, scores.values, labels=scores.classes))
+                return float(
+                    log_loss(
+                        y_true,
+                        scores.values,
+                        labels=scores.classes,
+                        sample_weight=weights,
+                    )
+                )
             case ClassScoreKind.MARGIN:
                 return None
 
     @staticmethod
-    def _mean_over_active(values: list[float], is_class_active: BoolArray) -> float:
-        return float(np.mean(np.array(values, dtype=np.float64)[is_class_active]))
+    def _mean_over_active(values: FloatArray, is_class_active: BoolArray) -> float:
+        return float(np.mean(values[is_class_active]))
 
     @staticmethod
     def _mean_of_defined(values: list[float | None]) -> float | None:

@@ -5,11 +5,12 @@ from dataclasses import dataclass, field
 import numpy as np
 from sklearn.exceptions import NotFittedError
 
+from ..sample_weight_router import SampleWeightRouter
 from .dataset import RegressionDataset
 from .method import RegressionMethod
 from .metrics import MetricValues
 from .protocol import RegressorLike
-from .types import FloatArray, NumericArray, TargetArray
+from .types import FloatArray, NumericArray, TargetArray, WeightArray
 
 
 @dataclass
@@ -29,7 +30,12 @@ class RegressionProcessor:
     estimator: RegressorLike
     _is_fitted: bool = field(default=False, init=False, repr=False)
 
-    def fit(self, X: NumericArray, y: TargetArray) -> None:
+    def fit(
+        self,
+        X: NumericArray,
+        y: TargetArray,
+        sample_weight: WeightArray | None = None,
+    ) -> None:
         """
         Fit the regressor.
 
@@ -39,16 +45,39 @@ class RegressionProcessor:
             The feature matrix with shape (n_samples, n_features).
         y : TargetArray
             The target values with shape (n_samples,).
+        sample_weight : WeightArray | None
+            Non-negative per-sample weights with shape (n_samples,); None to
+            weight all samples equally. Feature scaling uses them when it can:
+            standardization does, while scaling by ranges or quantiles does not.
 
         Raises
         ------
+        TypeError
+            If the features, targets, or weights are not numeric.
         ValueError
-            If the data is invalid.
+            If the data or the weights are invalid, or the method does not
+            support weights.
         """
         self._is_fitted = False
-        dataset: RegressionDataset = RegressionDataset(X=X, y=y)
-        _ = self.estimator.fit(dataset.X, dataset.y)
+        dataset: RegressionDataset = RegressionDataset(
+            X=X, y=y, sample_weight=sample_weight
+        )
+        SampleWeightRouter.fit(
+            self.estimator, dataset.X, dataset.y, dataset.sample_weight
+        )
         self._is_fitted = True
+
+    @property
+    def is_sample_weight_supported(self) -> bool:
+        """
+        Check whether fit accepts per-sample weights.
+
+        Returns
+        -------
+        bool
+            True if the method can be trained with weights.
+        """
+        return SampleWeightRouter.is_supported(self.estimator)
 
     def predict(self, X: NumericArray) -> FloatArray:
         """
@@ -106,7 +135,12 @@ class RegressionProcessor:
         """
         return np.asarray(self.predict(X), dtype=np.float64).reshape(-1, 1)
 
-    def evaluate(self, X: NumericArray, y: TargetArray) -> MetricValues:
+    def evaluate(
+        self,
+        X: NumericArray,
+        y: TargetArray,
+        sample_weight: WeightArray | None = None,
+    ) -> MetricValues:
         """
         Measure the performance of the fitted regressor on labeled data.
 
@@ -116,6 +150,10 @@ class RegressionProcessor:
             The feature matrix.
         y : TargetArray
             The true target values.
+        sample_weight : WeightArray | None
+            Non-negative per-sample weights of the metrics; None to weight all
+            samples equally. Works for every method, whether or not it was
+            trained with weights.
 
         Returns
         -------
@@ -126,11 +164,16 @@ class RegressionProcessor:
         ------
         NotFittedError
             If fit has not completed successfully yet.
+        TypeError
+            If the features, targets, or weights are not numeric.
         ValueError
-            If the data is invalid.
+            If the data or the weights are invalid.
         """
-        dataset: RegressionDataset = RegressionDataset(X=X, y=y)
+        dataset: RegressionDataset = RegressionDataset(
+            X=X, y=y, sample_weight=sample_weight
+        )
         return MetricValues.compute(
             y_true=dataset.y,
             y_pred=self.predict(dataset.X),
+            sample_weight=dataset.sample_weight,
         )

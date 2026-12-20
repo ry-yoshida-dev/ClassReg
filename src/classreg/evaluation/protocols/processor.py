@@ -7,7 +7,7 @@ from typing import Protocol
 import numpy as np
 from numpy.typing import NDArray
 
-from ...types import NumericArray
+from ...types import NumericArray, WeightArray
 from .method import MethodLike
 
 
@@ -28,7 +28,24 @@ class EvaluableProcessorLike[TargetT: np.generic, MetricsT](Protocol):
         """
         ...
 
-    def fit(self, X: NumericArray, y: NDArray[TargetT]) -> None:
+    @property
+    def is_sample_weight_supported(self) -> bool:
+        """
+        Check whether fit accepts per-sample weights.
+
+        Returns
+        -------
+        bool
+            True if the processor can be trained with weights.
+        """
+        ...
+
+    def fit(
+        self,
+        X: NumericArray,
+        y: NDArray[TargetT],
+        sample_weight: WeightArray | None = None,
+    ) -> None:
         """
         Fit the processor.
 
@@ -38,10 +55,17 @@ class EvaluableProcessorLike[TargetT: np.generic, MetricsT](Protocol):
             The feature matrix.
         y : NDArray[TargetT]
             The targets.
+        sample_weight : WeightArray | None
+            The per-sample weights; None to weight all samples equally.
         """
         ...
 
-    def evaluate(self, X: NumericArray, y: NDArray[TargetT]) -> MetricsT:
+    def evaluate(
+        self,
+        X: NumericArray,
+        y: NDArray[TargetT],
+        sample_weight: WeightArray | None = None,
+    ) -> MetricsT:
         """
         Measure the fitted processor on labeled data.
 
@@ -51,6 +75,9 @@ class EvaluableProcessorLike[TargetT: np.generic, MetricsT](Protocol):
             The feature matrix.
         y : NDArray[TargetT]
             The true targets.
+        sample_weight : WeightArray | None
+            The per-sample weights of the metrics; None to weight all samples
+            equally.
 
         Returns
         -------

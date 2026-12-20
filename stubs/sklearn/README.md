@@ -28,3 +28,4 @@ Type stubs for the parts of scikit-learn that `classreg` uses, so that mypy and 
 | [tree.pyi](./tree.pyi) | Decision trees and extra trees. |
 | [exceptions/](./exceptions/README.md) | Exceptions and warnings. |
 | [gaussian_process/](./gaussian_process/README.md) | Gaussian process estimators and kernels. |
+| [utils/](./utils/README.md) | Utilities for inspecting estimators. |
