@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..types import FloatArray, LabelArray
+from array_type import FloatArray
+
+from ..types import LabelArray
 
 
 @dataclass(frozen=True)

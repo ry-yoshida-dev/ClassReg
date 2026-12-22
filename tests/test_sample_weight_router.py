@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import FloatArray
 from numpy.typing import NDArray
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.linear_model import LinearRegression
@@ -11,7 +12,6 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 from classreg.sample_weight_router import SampleWeightRouter
-from classreg.types import FloatArray
 
 
 def _data() -> tuple[FloatArray, NDArray[np.float64], FloatArray]:

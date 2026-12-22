@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
 from sklearn.exceptions import NotFittedError
 
@@ -17,7 +18,6 @@ from classreg.regression import (
     RegressionMetric,
     RegressionProcessor,
 )
-from classreg.regression.types import NumericArray
 from tests.regression.helpers import linear_data
 
 

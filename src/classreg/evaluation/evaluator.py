@@ -5,12 +5,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 import numpy as np
+from array_type import NumericArray
 from data_splitter import DatasetSplitter, DataSplit
 from numpy.typing import NDArray
 
 from ..dataset import SupervisedDataset
 from ..feature_importance import FeatureImportance
-from ..types import NumericArray, WeightArray
+from ..types import WeightArray
 from .comparison import ModelComparison
 from .fold import FoldEvaluation
 from .metric_summary import MetricSummary

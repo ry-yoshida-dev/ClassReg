@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 from sklearn.exceptions import NotFittedError
 
 from ..sample_weight_router import SampleWeightRouter
@@ -10,7 +11,7 @@ from .dataset import RegressionDataset
 from .method import RegressionMethod
 from .metrics import MetricValues
 from .protocol import RegressorLike
-from .types import FloatArray, NumericArray, TargetArray, WeightArray
+from .types import TargetArray, WeightArray
 
 
 @dataclass

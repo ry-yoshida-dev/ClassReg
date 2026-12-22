@@ -3,16 +3,10 @@
 from __future__ import annotations
 
 import numpy as np
+from array_type import BoolArray, FloatArray, IndexArray, NumericArray
 from numpy.typing import NDArray
 
-from ..types import (
-    BoolArray,
-    FloatArray,
-    GroupArray,
-    IndexArray,
-    NumericArray,
-    WeightArray,
-)
+from ..types import GroupArray, WeightArray
 
 type TargetScalar = np.integer | np.floating
 type TargetArray = NDArray[TargetScalar]

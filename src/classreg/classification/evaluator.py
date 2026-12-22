@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from functools import reduce
 from typing import override
 
+from array_type import NumericArray
 from data_splitter import StratifiedKFoldSplitter
 
 from ..evaluation import (
@@ -27,7 +28,7 @@ from .metrics import (
     MetricValues,
 )
 from .processor import ClassificationProcessor
-from .types import LabelArray, LabelScalar, NumericArray, WeightArray
+from .types import LabelArray, LabelScalar, WeightArray
 
 
 @dataclass(frozen=True)

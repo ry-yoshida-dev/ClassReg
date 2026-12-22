@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import IndexArray, NumericArray
 
 from classreg.classification import (
     ClassificationEvaluator,
@@ -23,12 +24,7 @@ from classreg.classification import (
     SVCParameters,
     TimeSeriesSplitter,
 )
-from classreg.classification.types import (
-    GroupArray,
-    IndexArray,
-    LabelArray,
-    NumericArray,
-)
+from classreg.classification.types import GroupArray, LabelArray
 from tests.classification.fixed_splitter import FixedSplitter
 from tests.classification.helpers import (
     noise_features,

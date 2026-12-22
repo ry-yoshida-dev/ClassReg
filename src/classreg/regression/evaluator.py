@@ -4,6 +4,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import override
 
+from array_type import NumericArray
+
 from ..evaluation import (
     DatasetSplitter,
     EvaluableParametersLike,
@@ -15,7 +17,7 @@ from ..evaluation import (
 from .dataset import RegressionDataset
 from .methods import BaselineParameters
 from .metrics import MetricValues, RegressionMetric
-from .types import NumericArray, TargetArray, TargetScalar, WeightArray
+from .types import TargetArray, TargetScalar, WeightArray
 
 
 @dataclass(frozen=True)

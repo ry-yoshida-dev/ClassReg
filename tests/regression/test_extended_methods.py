@@ -5,6 +5,7 @@ import unittest
 from collections.abc import Callable
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.datasets import load_diabetes
@@ -47,7 +48,6 @@ from classreg.regression import (
     TweedieParameters,
     VotingParameters,
 )
-from classreg.regression.types import NumericArray
 from tests.regression.helpers import linear_data
 
 LINEAR_SIGNAL_PARAMETERS: tuple[RegressionParameters, ...] = (

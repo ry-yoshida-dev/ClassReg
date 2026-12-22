@@ -4,6 +4,7 @@ import unittest
 from collections.abc import Callable
 
 import numpy as np
+from array_type import NumericArray
 from sklearn.datasets import load_breast_cancer, load_iris
 from sklearn.ensemble import BaggingClassifier, StackingClassifier, VotingClassifier
 from sklearn.pipeline import Pipeline
@@ -40,7 +41,7 @@ from classreg.classification import (
     SVCParameters,
     VotingParameters,
 )
-from classreg.classification.types import LabelArray, NumericArray
+from classreg.classification.types import LabelArray
 from tests.classification.helpers import separable_blobs
 
 ONE_VS_REST_PARAMETERS: tuple[ClassificationParameters, ...] = (

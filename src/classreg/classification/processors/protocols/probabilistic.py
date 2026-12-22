@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from ...types import FloatArray, LabelArray, NumericArray
+from array_type import FloatArray, NumericArray
+
+from ...types import LabelArray
 
 
 class ProbabilisticClassifierLike(Protocol):

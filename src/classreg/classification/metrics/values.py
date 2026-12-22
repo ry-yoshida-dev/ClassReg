@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import cast
 
 import numpy as np
+from array_type import BoolArray, FloatArray
 from numpy.typing import NDArray
 from sklearn.metrics import (
     accuracy_score,
@@ -16,14 +17,7 @@ from sklearn.metrics import (
 )
 
 from ...sample_weight_validator import SampleWeightValidator
-from ..types import (
-    BoolArray,
-    ClassLabel,
-    CountArray,
-    FloatArray,
-    LabelArray,
-    WeightArray,
-)
+from ..types import ClassLabel, CountArray, LabelArray, WeightArray
 from .class_score_kind import ClassScoreKind
 from .class_scores import ClassScores
 from .confusion_matrix import ConfusionMatrix

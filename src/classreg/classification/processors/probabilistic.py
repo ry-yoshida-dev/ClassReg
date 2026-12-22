@@ -3,9 +3,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import override
 
+from array_type import NumericArray
+
 from ..metrics import ClassScoreKind, ClassScores
 from ..processor import ClassificationProcessor
-from ..types import LabelArray, NumericArray
+from ..types import LabelArray
 from .protocols.probabilistic import ProbabilisticClassifierLike
 
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import NumericArray
 from sklearn.exceptions import NotFittedError
 
 from classreg.classification import (
@@ -28,7 +29,7 @@ from classreg.classification import (
     SVCParameters,
 )
 from classreg.classification.processor import ClassificationProcessor
-from classreg.classification.types import LabelArray, NumericArray
+from classreg.classification.types import LabelArray
 from tests.classification.helpers import (
     separable_blobs,
 )

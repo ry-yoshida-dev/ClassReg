@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from array_type import BoolArray, FloatArray
 from sklearn.metrics import (
     explained_variance_score,
     max_error,
@@ -15,7 +16,7 @@ from sklearn.metrics import (
 )
 
 from ...sample_weight_validator import SampleWeightValidator
-from ..types import BoolArray, FloatArray, TargetArray, WeightArray
+from ..types import TargetArray, WeightArray
 
 
 @dataclass(frozen=True)

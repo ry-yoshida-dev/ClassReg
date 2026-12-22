@@ -3,13 +3,14 @@ from __future__ import annotations
 from typing import Protocol, cast
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import has_fit_parameter
 
 from .sample_weight_validator import SampleWeightValidator
-from .types import NumericArray, WeightArray
+from .types import WeightArray
 
 _SAMPLE_WEIGHT: str = "sample_weight"
 

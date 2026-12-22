@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
 
 from classreg.classification import ClassScoreKind, ClassScores, DataSplit
-from classreg.classification.types import FloatArray, LabelArray, NumericArray
+from classreg.classification.types import LabelArray
 from tests.classification.fixed_splitter import FixedSplitter
 
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
 
 from classreg.regression import (
@@ -22,7 +23,7 @@ from classreg.regression import (
     SampleWeightScope,
     StackingParameters,
 )
-from classreg.regression.types import FloatArray, NumericArray, TargetArray
+from classreg.regression.types import TargetArray
 from tests.regression.helpers import linear_data
 from tests.regression.test_processors import ALL_PARAMETERS
 

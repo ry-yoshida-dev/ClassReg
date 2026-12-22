@@ -4,10 +4,11 @@ from dataclasses import dataclass
 from typing import override
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 
 from ..metrics import ClassScoreKind, ClassScores
 from ..processor import ClassificationProcessor
-from ..types import FloatArray, LabelArray, NumericArray
+from ..types import LabelArray
 from .protocols.margin import MarginClassifierLike
 
 

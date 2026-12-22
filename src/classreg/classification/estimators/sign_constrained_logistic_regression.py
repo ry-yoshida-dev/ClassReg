@@ -4,12 +4,13 @@ import warnings
 from typing import Literal, Self, cast
 
 import numpy as np
+from array_type import FloatArray
 from numpy.typing import ArrayLike, NDArray
 from scipy.optimize import minimize
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.exceptions import ConvergenceWarning, NotFittedError
 
-from ..types import FloatArray, LabelArray
+from ..types import LabelArray
 from .linear_fit import LinearFit
 
 

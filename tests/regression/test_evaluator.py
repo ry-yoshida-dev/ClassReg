@@ -4,6 +4,7 @@ import math
 import unittest
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
 
 from classreg.regression import (
@@ -26,7 +27,7 @@ from classreg.regression import (
     RidgeParameters,
     TimeSeriesSplitter,
 )
-from classreg.regression.types import NumericArray, TargetArray
+from classreg.regression.types import TargetArray
 from tests.regression.helpers import linear_data, noise_data
 
 

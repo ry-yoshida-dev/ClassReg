@@ -4,9 +4,9 @@ from dataclasses import dataclass
 
 import numpy as np
 import shap
+from array_type import FloatArray
 
 from ..feature_importance import FeatureImportance
-from ..types import FloatArray
 
 
 @dataclass(frozen=True, eq=False)

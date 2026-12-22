@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from .types import FloatArray, NumericArray, TargetArray
+from array_type import FloatArray, NumericArray
+
+from .types import TargetArray
 
 
 class RegressorLike(Protocol):

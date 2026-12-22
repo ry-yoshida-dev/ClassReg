@@ -3,9 +3,9 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import FloatArray
 
 from classreg.sample_weight_validator import SampleWeightValidator
-from classreg.types import FloatArray
 
 
 class TestValidate(unittest.TestCase):

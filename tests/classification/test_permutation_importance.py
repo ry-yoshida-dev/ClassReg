@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
 
 from classreg.classification import (
@@ -15,7 +16,6 @@ from classreg.classification import (
     MetricValues,
     PermutationImportance,
 )
-from classreg.classification.types import NumericArray
 from tests.classification.fixed_splitter import FixedSplitter
 from tests.classification.helpers import single_class_test_folds
 

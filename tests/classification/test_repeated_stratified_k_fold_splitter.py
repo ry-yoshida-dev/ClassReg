@@ -4,6 +4,7 @@ import unittest
 from typing import cast
 
 import numpy as np
+from array_type import IndexArray, NumericArray
 
 from classreg.classification import (
     ClassificationEvaluator,
@@ -13,7 +14,7 @@ from classreg.classification import (
     MetricValues,
     RepeatedStratifiedKFoldSplitter,
 )
-from classreg.classification.types import IndexArray, LabelArray, NumericArray
+from classreg.classification.types import LabelArray
 from tests.classification.helpers import separable_blobs
 
 

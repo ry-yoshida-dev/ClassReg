@@ -5,10 +5,11 @@ from dataclasses import dataclass
 from typing import Self
 
 import numpy as np
+from array_type import IndexArray, NumericArray
 from numpy.typing import NDArray
 
 from .sample_weight_validator import SampleWeightValidator
-from .types import IndexArray, NumericArray, WeightArray
+from .types import WeightArray
 
 
 @dataclass(frozen=True, eq=False)

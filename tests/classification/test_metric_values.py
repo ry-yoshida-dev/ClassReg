@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import FloatArray
 from sklearn.metrics import (
     average_precision_score,
     balanced_accuracy_score,
@@ -17,7 +18,7 @@ from classreg.classification import (
     MetricValues,
     PerClassMetrics,
 )
-from classreg.classification.types import FloatArray, LabelArray
+from classreg.classification.types import LabelArray
 from tests.classification.helpers import (
     probability_scores,
 )

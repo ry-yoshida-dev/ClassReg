@@ -3,12 +3,12 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
 from sklearn.exceptions import NotFittedError
 
 from classreg import classification, regression
 from classreg.explanation import ShapExplainer, ShapValues
-from classreg.types import FloatArray, NumericArray
 
 
 def _regression_data(num_features: int) -> tuple[NumericArray, FloatArray]:

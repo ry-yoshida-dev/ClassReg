@@ -5,9 +5,9 @@ from dataclasses import dataclass
 from typing import cast
 
 import numpy as np
+from array_type import FloatArray, IndexArray
 
 from .text_table import TextTable
-from .types import FloatArray, IndexArray
 
 
 @dataclass(frozen=True, eq=False)

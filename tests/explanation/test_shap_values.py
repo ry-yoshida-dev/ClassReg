@@ -4,10 +4,10 @@ import unittest
 
 import numpy as np
 import shap
+from array_type import FloatArray
 
 from classreg import FeatureImportance
 from classreg.explanation import ShapValues
-from classreg.types import FloatArray
 
 
 def _values(num_outputs: int) -> ShapValues:

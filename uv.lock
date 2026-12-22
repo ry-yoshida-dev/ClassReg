@@ -14,8 +14,16 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-13T00:07:18.400522Z"
+exclude-newer = "2026-12-15T02:37:14.214673Z"
 exclude-newer-span = "P7D"
+
+[[package]]
+name = "array-type"
+version = "0.1.0"
+source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4#9000dfb88da405c2bff976895afdfff6a76096b4" }
+dependencies = [
+    { name = "numpy" },
+]
 
 [[package]]
 name = "ast-serialize"
@@ -98,6 +106,7 @@ name = "classreg"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
+    { name = "array-type" },
     { name = "data-scaler" },
     { name = "data-splitter" },
     { name = "numpy" },
@@ -120,6 +129,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "array-type", git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4" },
     { name = "data-scaler", git = "https://github.com/ry-yoshida-dev/DataScaler.git?rev=13edc913fa2ea4da434455b62cf448c9af66a741" },
     { name = "data-splitter", git = "https://github.com/ry-yoshida-dev/DataSplitter.git?rev=eb453fb4f4e6d8d440ace155409ef055074228d5" },
     { name = "numpy", specifier = ">=2.2" },

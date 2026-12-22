@@ -4,16 +4,10 @@ from dataclasses import dataclass
 from typing import cast, override
 
 import numpy as np
+from array_type import BoolArray, FloatArray, IndexArray
 from sklearn.metrics import confusion_matrix
 
-from ..types import (
-    BoolArray,
-    ClassLabel,
-    CountArray,
-    FloatArray,
-    IndexArray,
-    LabelArray,
-)
+from ..types import ClassLabel, CountArray, LabelArray
 
 
 @dataclass(frozen=True, eq=False)

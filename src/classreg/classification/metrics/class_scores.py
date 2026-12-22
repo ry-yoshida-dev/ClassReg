@@ -4,8 +4,9 @@ from dataclasses import dataclass
 from typing import cast
 
 import numpy as np
+from array_type import BoolArray, FloatArray, IndexArray
 
-from ..types import BoolArray, ClassLabel, FloatArray, IndexArray, LabelArray
+from ..types import ClassLabel, LabelArray
 from .class_score_kind import ClassScoreKind
 
 

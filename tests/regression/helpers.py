@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
-
-from classreg.regression.types import NumericArray
 
 
 def linear_data(

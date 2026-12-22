@@ -5,13 +5,14 @@ from dataclasses import dataclass, field
 from typing import cast
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 from sklearn.exceptions import NotFittedError
 
 from ..sample_weight_router import SampleWeightRouter
 from .dataset import ClassificationDataset
 from .method import ClassificationMethod
 from .metrics import ClassScoreKind, ClassScores, MetricValues
-from .types import FloatArray, LabelArray, NumericArray, WeightArray
+from .types import LabelArray, WeightArray
 
 
 @dataclass(eq=False)

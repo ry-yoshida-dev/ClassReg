@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
 
 from classreg.classification import (
@@ -22,7 +23,7 @@ from classreg.classification import (
     VotingParameters,
 )
 from classreg.classification.processor import ClassificationProcessor
-from classreg.classification.types import FloatArray, LabelArray, NumericArray
+from classreg.classification.types import LabelArray
 from tests.classification.helpers import separable_blobs
 from tests.classification.test_all_processors import ALL_PARAMETERS
 

@@ -3,13 +3,14 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import NumericArray
 
 from classreg.classification import (
     BaselineParameters,
     BaselineStrategy,
     ProbabilisticClassificationProcessor,
 )
-from classreg.classification.types import LabelArray, NumericArray
+from classreg.classification.types import LabelArray
 
 
 class TestBaseline(unittest.TestCase):
