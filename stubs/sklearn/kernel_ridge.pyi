@@ -1,7 +1,10 @@
+from typing import Self
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from sklearn.base import RegressorMixin
 
-class KernelRidge:
+class KernelRidge(RegressorMixin):
     alpha: float
     kernel: str
     gamma: float | None
@@ -15,4 +18,7 @@ class KernelRidge:
         degree: int = 3,
         coef0: float = 1.0,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...

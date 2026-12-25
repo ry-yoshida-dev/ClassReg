@@ -1,9 +1,12 @@
+from typing import Self
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from sklearn.base import ClassifierMixin, RegressorMixin
 
 from .kernels import Kernel
 
-class GaussianProcessRegressor:
+class GaussianProcessRegressor(RegressorMixin):
     kernel: Kernel | None
     normalize_y: bool
 
@@ -16,9 +19,10 @@ class GaussianProcessRegressor:
         normalize_y: bool = False,
         random_state: int | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class GaussianProcessClassifier:
+class GaussianProcessClassifier(ClassifierMixin):
     kernel: Kernel | None
     max_iter_predict: int
 
@@ -31,4 +35,6 @@ class GaussianProcessClassifier:
         random_state: int | None = None,
         n_jobs: int | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...

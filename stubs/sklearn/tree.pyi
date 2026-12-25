@@ -1,9 +1,10 @@
-from typing import Literal
+from typing import Literal, Self
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from sklearn.base import ClassifierMixin, RegressorMixin
 
-class DecisionTreeClassifier:
+class DecisionTreeClassifier(ClassifierMixin):
     criterion: str
     max_depth: int | None
 
@@ -20,9 +21,13 @@ class DecisionTreeClassifier:
         ccp_alpha: float = 0.0,
         monotonic_cst: list[int] | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class DecisionTreeRegressor:
+class DecisionTreeRegressor(RegressorMixin):
     criterion: str
     max_depth: int | None
 
@@ -38,9 +43,12 @@ class DecisionTreeRegressor:
         ccp_alpha: float = 0.0,
         monotonic_cst: list[int] | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class ExtraTreeClassifier:
+class ExtraTreeClassifier(ClassifierMixin):
     criterion: str
     max_features: str | None
 
@@ -58,9 +66,13 @@ class ExtraTreeClassifier:
         class_weight: Literal["balanced"] | None = None,
         monotonic_cst: list[int] | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class ExtraTreeRegressor:
+class ExtraTreeRegressor(RegressorMixin):
     criterion: str
     max_features: str | None
 
@@ -77,4 +89,7 @@ class ExtraTreeRegressor:
         ccp_alpha: float = 0.0,
         monotonic_cst: list[int] | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...

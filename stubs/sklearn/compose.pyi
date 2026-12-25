@@ -1,7 +1,10 @@
+from typing import Self
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from sklearn.base import RegressorMixin
 
-class TransformedTargetRegressor:
+class TransformedTargetRegressor(RegressorMixin):
     regressor: object
     transformer: object
 
@@ -11,4 +14,5 @@ class TransformedTargetRegressor:
         *,
         transformer: object | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...

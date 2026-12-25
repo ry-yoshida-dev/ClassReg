@@ -1,9 +1,10 @@
-from typing import Literal
+from typing import Self
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from sklearn.base import ClassifierMixin, RegressorMixin
 
-class KNeighborsClassifier:
+class KNeighborsClassifier(ClassifierMixin):
     n_neighbors: int
     weights: str
     metric: str
@@ -18,9 +19,11 @@ class KNeighborsClassifier:
         metric: str = "minkowski",
         n_jobs: int | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class KNeighborsRegressor:
+class KNeighborsRegressor(RegressorMixin):
     n_neighbors: int
     weights: str
     metric: str
@@ -35,9 +38,10 @@ class KNeighborsRegressor:
         metric: str = "minkowski",
         n_jobs: int | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class NearestCentroid:
+class NearestCentroid(ClassifierMixin):
     shrink_threshold: float | None
     priors: str
 
@@ -48,9 +52,11 @@ class NearestCentroid:
         shrink_threshold: float | None = None,
         priors: str = "uniform",
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class RadiusNeighborsClassifier:
+class RadiusNeighborsClassifier(ClassifierMixin):
     radius: float
     outlier_label: str | None
 
@@ -65,9 +71,11 @@ class RadiusNeighborsClassifier:
         outlier_label: str | None = None,
         n_jobs: int | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class RadiusNeighborsRegressor:
+class RadiusNeighborsRegressor(RegressorMixin):
     radius: float
     weights: str
 
@@ -81,4 +89,5 @@ class RadiusNeighborsRegressor:
         metric: str = "minkowski",
         n_jobs: int | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...

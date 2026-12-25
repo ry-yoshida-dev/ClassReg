@@ -1,9 +1,10 @@
-from typing import Literal
+from typing import Literal, Self
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from sklearn.base import ClassifierMixin, RegressorMixin
 
-class SVC:
+class SVC(ClassifierMixin):
     C: float
     kernel: str
     gamma: str | float
@@ -21,9 +22,13 @@ class SVC:
         class_weight: Literal["balanced"] | None = None,
         max_iter: int = -1,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def decision_function(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class SVR:
+class SVR(RegressorMixin):
     C: float
     epsilon: float
     kernel: str
@@ -42,9 +47,12 @@ class SVR:
         epsilon: float = 0.1,
         max_iter: int = -1,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class LinearSVC:
+class LinearSVC(ClassifierMixin):
     C: float
     penalty: str
     loss: str
@@ -64,9 +72,13 @@ class LinearSVC:
         random_state: int | None = None,
         max_iter: int = 1000,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def decision_function(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class LinearSVR:
+class LinearSVR(RegressorMixin):
     C: float
     epsilon: float
     loss: str
@@ -84,9 +96,12 @@ class LinearSVR:
         random_state: int | None = None,
         max_iter: int = 1000,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class NuSVC:
+class NuSVC(ClassifierMixin):
     nu: float
     kernel: str
     class_weight: Literal["balanced"] | None
@@ -103,9 +118,13 @@ class NuSVC:
         max_iter: int = -1,
         class_weight: Literal["balanced"] | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def decision_function(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class NuSVR:
+class NuSVR(RegressorMixin):
     nu: float
     C: float
     kernel: str
@@ -122,4 +141,7 @@ class NuSVR:
         tol: float = 1e-3,
         max_iter: int = -1,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
