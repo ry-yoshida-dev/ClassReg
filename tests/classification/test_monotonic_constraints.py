@@ -45,10 +45,13 @@ def _grid() -> NDArray[np.float64]:
     return np.column_stack([np.linspace(-3.0, 3.0, 50), np.zeros(50)])
 
 
-def _final_estimator(parameters: LogisticRegressionParameters) -> object:
+def _final_estimator(
+    parameters: LogisticRegressionParameters,
+    sample_weight: NDArray[np.float64] | None = None,
+) -> object:
     features, labels = _rising_data()
     processor = parameters.build_processor()
-    processor.fit(features, labels)
+    processor.fit(features, labels, sample_weight)
     assert isinstance(processor.estimator, Pipeline)
     estimator: object = processor.estimator.named_steps["estimator"]
     return estimator
@@ -136,16 +139,21 @@ class TestSignConstrainedLogisticRegression(unittest.TestCase):
         features, labels = _rising_data()
         weights: NDArray[np.float64] = np.linspace(0.5, 2.0, len(labels))
         for is_intercept_fitted in (True, False):
-            for class_weight in (None, "balanced"):
+            for class_weighting in ClassWeighting:
+                class_weight = class_weighting.to_estimator_argument()
                 with self.subTest(
                     fit_intercept=is_intercept_fitted, class_weight=class_weight
                 ):
-                    expected = LogisticRegression(
-                        C=0.5,
-                        fit_intercept=is_intercept_fitted,
-                        class_weight=class_weight,
+                    expected: object = _final_estimator(
+                        LogisticRegressionParameters(
+                            C=0.5,
+                            is_intercept_fitted=is_intercept_fitted,
+                            class_weighting=class_weighting,
+                            scaling=FeatureScaling.NONE,
+                        ),
+                        weights,
                     )
-                    _ = expected.fit(features, labels, sample_weight=weights)
+                    assert isinstance(expected, LogisticRegression)
                     actual = SignConstrainedLogisticRegression(
                         C=0.5,
                         fit_intercept=is_intercept_fitted,

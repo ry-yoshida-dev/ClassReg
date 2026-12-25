@@ -2,10 +2,9 @@ from typing import Literal, Self
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from sklearn.base import ClassifierMixin, RegressorMixin
+from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
 
-class LogisticRegression(ClassifierMixin):
-    C: float
+class LogisticRegression(ClassifierMixin, BaseEstimator):
     l1_ratio: float
     solver: str
     max_iter: int
@@ -16,6 +15,7 @@ class LogisticRegression(ClassifierMixin):
         self,
         *,
         C: float = 1.0,
+        alpha: float = 1.0,
         l1_ratio: float = 0.0,
         tol: float = 1e-4,
         fit_intercept: bool = True,
