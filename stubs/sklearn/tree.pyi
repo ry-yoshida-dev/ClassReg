@@ -3,6 +3,8 @@ from typing import Literal
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from classreg.hyperparameters.monotonicity import MonotonicFeatures
+
 class DecisionTreeClassifier:
     criterion: str
     max_depth: int | None
@@ -18,7 +20,7 @@ class DecisionTreeClassifier:
         max_leaf_nodes: int | None = None,
         class_weight: Literal["balanced"] | None = None,
         ccp_alpha: float = 0.0,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
 
@@ -36,7 +38,7 @@ class DecisionTreeRegressor:
         random_state: int | None = None,
         max_leaf_nodes: int | None = None,
         ccp_alpha: float = 0.0,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
@@ -56,7 +58,7 @@ class ExtraTreeClassifier:
         max_leaf_nodes: int | None = None,
         ccp_alpha: float = 0.0,
         class_weight: Literal["balanced"] | None = None,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
 
@@ -75,6 +77,6 @@ class ExtraTreeRegressor:
         random_state: int | None = None,
         max_leaf_nodes: int | None = None,
         ccp_alpha: float = 0.0,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...

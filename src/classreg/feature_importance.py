@@ -7,7 +7,7 @@ from typing import cast
 import numpy as np
 from array_type import FloatArray, IndexArray
 
-from .text_table import TextTable
+from .formatting.text_table import TextTable
 
 
 @dataclass(frozen=True, eq=False)

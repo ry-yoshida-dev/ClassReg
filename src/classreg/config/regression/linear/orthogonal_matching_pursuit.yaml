@@ -1,0 +1,6 @@
+method: OrthogonalMatchingPursuit
+parameters:
+  n_nonzero_coefs: null
+  tol: null
+  is_intercept_fitted: true
+  scaling: standard

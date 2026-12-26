@@ -1,0 +1,5 @@
+method: Lars
+parameters:
+  n_nonzero_coefs: 500
+  is_intercept_fitted: true
+  scaling: standard

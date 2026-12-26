@@ -1,0 +1,5 @@
+method: NearestCentroid
+parameters:
+  shrink_threshold: null
+  is_prior_fitted: false
+  scaling: standard

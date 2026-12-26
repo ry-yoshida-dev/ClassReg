@@ -1,0 +1,7 @@
+method: PartialLeastSquares
+parameters:
+  n_components: 2
+  is_scaled: true
+  max_iter: 500
+  tol: 1.0e-06
+  scaling: none

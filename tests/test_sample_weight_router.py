@@ -11,7 +11,7 @@ from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
-from classreg.sample_weight_router import SampleWeightRouter
+from classreg.sample_weight.router import SampleWeightRouter
 
 
 def _data() -> tuple[FloatArray, NDArray[np.float64], FloatArray]:

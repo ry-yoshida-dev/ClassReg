@@ -1,0 +1,8 @@
+method: LassoLarsInformationCriterion
+parameters:
+  criterion: aic
+  max_iter: 500
+  is_positive: false
+  noise_variance: null
+  is_intercept_fitted: true
+  scaling: standard

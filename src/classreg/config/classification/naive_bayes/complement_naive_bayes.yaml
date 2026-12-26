@@ -1,0 +1,6 @@
+method: ComplementNaiveBayes
+parameters:
+  alpha: 1.0
+  is_normalized: false
+  is_prior_fitted: true
+  scaling: none

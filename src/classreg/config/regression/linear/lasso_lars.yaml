@@ -1,0 +1,7 @@
+method: LassoLars
+parameters:
+  alpha: 1.0
+  max_iter: 500
+  is_positive: false
+  is_intercept_fitted: true
+  scaling: standard

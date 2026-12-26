@@ -1,0 +1,11 @@
+method: NuSVR
+parameters:
+  nu: 0.5
+  C: 1.0
+  kernel: rbf
+  degree: 3
+  gamma: scale
+  coef0: 0.0
+  tol: 0.001
+  max_iter: null
+  scaling: standard

@@ -1,0 +1,8 @@
+method: Lasso
+parameters:
+  alpha: 1.0
+  is_intercept_fitted: true
+  is_coefficient_positive: false
+  max_iter: 1000
+  tol: 0.0001
+  scaling: standard

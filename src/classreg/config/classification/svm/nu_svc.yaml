@@ -1,0 +1,11 @@
+method: NuSVC
+parameters:
+  nu: 0.5
+  kernel: rbf
+  degree: 3
+  gamma: scale
+  coef0: 0.0
+  tol: 0.001
+  max_iter: null
+  class_weighting: uniform
+  scaling: standard

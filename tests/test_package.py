@@ -6,7 +6,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 import classreg
-from classreg import classification, regression
+from classreg.tasks import classification, regression
 
 
 class TestPackageLayout(unittest.TestCase):

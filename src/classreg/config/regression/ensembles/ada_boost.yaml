@@ -1,0 +1,7 @@
+method: AdaBoost
+parameters:
+  n_estimators: 50
+  learning_rate: 1.0
+  loss: linear
+  max_depth: 3
+  random_state: 114514

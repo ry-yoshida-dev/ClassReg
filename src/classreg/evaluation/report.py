@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..feature_importance import FeatureImportance
-from ..text_table import TextTable
+from ..formatting.text_table import TextTable
 from .model_evaluation import ModelEvaluation
 from .partition import EvaluationPartition
 from .protocols import MetricLike

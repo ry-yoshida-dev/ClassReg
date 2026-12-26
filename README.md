@@ -6,8 +6,8 @@ ClassReg (`classreg`) wraps scikit-learn classifiers and regressors behind a sma
 
 | Task | Package | Methods |
 | --- | --- | --- |
-| Classification | `classreg.classification` | [30 methods](src/classreg/classification/methods/README.md), from logistic regression and SVC to tree ensembles, naive Bayes, and stacking |
-| Regression | `classreg.regression` | [38 methods](src/classreg/regression/methods/README.md), from linear and generalized linear models to SVR, tree ensembles, and stacking |
+| Classification | `classreg.tasks.classification` | [30 methods](src/classreg/tasks/classification/methods/README.md), from logistic regression and SVC to tree ensembles, naive Bayes, and stacking |
+| Regression | `classreg.tasks.regression` | [38 methods](src/classreg/tasks/regression/methods/README.md), from linear and generalized linear models to SVR, tree ensembles, and stacking |
 
 Each task package exports everything needed for that task; the top-level `classreg` package exports only the shared components. Scaling comes from [DataScaler](https://github.com/ry-yoshida-dev/DataScaler) and splitting from [DataSplitter](https://github.com/ry-yoshida-dev/DataSplitter); their main classes are re-exported here.
 
@@ -28,7 +28,7 @@ pip install ".[shap]"
 Train a classifier and measure it on separate test data:
 
 ```python
-from classreg.classification import RandomForestParameters
+from classreg.tasks.classification import RandomForestParameters
 
 processor = RandomForestParameters(n_estimators=200).build_processor()
 processor.fit(X_train, y_train)
@@ -36,10 +36,23 @@ metrics = processor.evaluate(X_test, y_test)
 print(metrics.macro_f1, metrics.roc_auc)
 ```
 
+Build a model from a config section naming the method, starting from the YAML presets in [src/classreg/config/](src/classreg/config/README.md):
+
+```python
+from dataclass_initializer import DataclassInitializer
+from classreg.tasks.classification import ClassificationMethodConfig
+
+config = DataclassInitializer.build(
+    ClassificationMethodConfig,
+    {"method": "RandomForest", "parameters": {"n_estimators": 200}},
+)
+processor = config.build_processor()
+```
+
 Cross-validate a classifier against the baseline:
 
 ```python
-from classreg.classification import (
+from classreg.tasks.classification import (
     ClassificationEvaluator,
     ClassificationMetric,
     LogisticRegressionParameters,
@@ -53,7 +66,7 @@ print(report.get_baseline_improvement(ClassificationMetric.MACRO_F1))
 Rank regressors on identical splits, choosing a splitter that respects temporal order:
 
 ```python
-from classreg.regression import (
+from classreg.tasks.regression import (
     LassoParameters,
     RegressionEvaluator,
     RidgeParameters,
@@ -70,7 +83,7 @@ print(comparison.best.name)
 Measure which features the model relies on, on the test partition of each fold:
 
 ```python
-from classreg.regression import (
+from classreg.tasks.regression import (
     PermutationImportance,
     RandomForestParameters,
     RegressionEvaluator,

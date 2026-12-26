@@ -1,0 +1,9 @@
+method: KernelRidge
+parameters:
+  alpha: 1.0
+  kernel: linear
+  gamma: null
+  degree: 3
+  coef0: 1.0
+  is_target_centered: true
+  scaling: standard

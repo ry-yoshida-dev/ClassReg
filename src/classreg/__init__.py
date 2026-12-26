@@ -27,19 +27,19 @@ from .evaluation import (
     TimeSeriesSplitter,
 )
 from .feature_importance import FeatureImportance
-from .options import (
+from .hyperparameters import (
     GaussianProcessKernel,
     KNearestNeighborsAlgorithm,
     KNearestNeighborsMetric,
     KNearestNeighborsWeighting,
-    MonotonicConstraint,
     MultilayerPerceptronActivation,
     MultilayerPerceptronSolver,
     RandomForestMaxFeatures,
     SVMGamma,
     SVMKernel,
 )
-from .parameter_validator import ParameterValidator
+from .hyperparameters.monotonicity import MonotonicFeatures
+from .hyperparameters.validator import ParameterValidator
 
 __all__ = [
     "DataSplit",
@@ -63,7 +63,7 @@ __all__ = [
     "MetricSummary",
     "ModelComparison",
     "ModelEvaluation",
-    "MonotonicConstraint",
+    "MonotonicFeatures",
     "MultilayerPerceptronActivation",
     "MultilayerPerceptronSolver",
     "ParameterValidator",

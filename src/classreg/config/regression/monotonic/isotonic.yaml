@@ -1,0 +1,6 @@
+method: Isotonic
+parameters:
+  direction: increasing
+  out_of_bounds: clip
+  y_min: null
+  y_max: null

@@ -1,0 +1,10 @@
+method: TheilSen
+parameters:
+  max_subpopulation: 10000
+  n_subsamples: null
+  max_iter: 300
+  tol: 0.001
+  is_intercept_fitted: true
+  n_jobs: null
+  scaling: standard
+  random_state: 114514
