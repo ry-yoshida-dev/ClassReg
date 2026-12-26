@@ -12,6 +12,7 @@ from ...evaluation import (
     EvaluationPartition,
     EvaluationReport,
     FoldEvaluation,
+    GroupArray,
     LeaveOneGroupOutSplitter,
     LeaveOneOutSplitter,
     LeavePGroupsOutSplitter,
@@ -24,6 +25,8 @@ from ...evaluation import (
     RankedModel,
     RepeatedGroupHoldoutSplitter,
     SampleWeightScope,
+    SplitterConfig,
+    SplitterMethod,
     TimeSeriesSplitter,
 )
 from ...feature_importance import FeatureImportance
@@ -132,6 +135,7 @@ __all__ = [
     "GaussianProcessKernel",
     "GaussianProcessParameters",
     "GradientBoostingParameters",
+    "GroupArray",
     "HistGradientBoostingParameters",
     "KNearestNeighborsAlgorithm",
     "KNearestNeighborsMetric",
@@ -180,6 +184,8 @@ __all__ = [
     "SVMKernel",
     "SampleWeightScope",
     "SignConstrainedLogisticRegression",
+    "SplitterConfig",
+    "SplitterMethod",
     "StackingParameters",
     "StochasticGradientDescentLoss",
     "StochasticGradientDescentParameters",

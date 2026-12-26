@@ -6,6 +6,7 @@ from ...evaluation import (
     EvaluationPartition,
     EvaluationReport,
     FoldEvaluation,
+    GroupArray,
     GroupKFoldSplitter,
     HoldoutSplitter,
     KFoldSplitter,
@@ -23,6 +24,8 @@ from ...evaluation import (
     RepeatedHoldoutSplitter,
     RepeatedKFoldSplitter,
     SampleWeightScope,
+    SplitterConfig,
+    SplitterMethod,
     TimeSeriesSplitter,
 )
 from ...feature_importance import FeatureImportance
@@ -122,6 +125,7 @@ __all__ = [
     "GeneralizedLinearSolver",
     "GradientBoostingLoss",
     "GradientBoostingParameters",
+    "GroupArray",
     "GroupKFoldSplitter",
     "HistGradientBoostingLoss",
     "HistGradientBoostingParameters",
@@ -183,6 +187,8 @@ __all__ = [
     "SVMKernel",
     "SVRParameters",
     "SampleWeightScope",
+    "SplitterConfig",
+    "SplitterMethod",
     "StackingParameters",
     "StochasticGradientDescentLoss",
     "StochasticGradientDescentParameters",

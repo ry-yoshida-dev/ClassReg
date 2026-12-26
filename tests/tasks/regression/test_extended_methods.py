@@ -14,7 +14,6 @@ from sklearn.kernel_ridge import KernelRidge
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import Pipeline
 
-from classreg import KFoldSplitter
 from classreg.tasks.regression import (
     AutomaticRelevanceDeterminationParameters,
     BaggingParameters,
@@ -40,6 +39,8 @@ from classreg.tasks.regression import (
     RegressionMethodConfig,
     RegressionParameters,
     RegressionProcessor,
+    SplitterConfig,
+    SplitterMethod,
     StackingParameters,
     SVMKernel,
     TheilSenParameters,
@@ -195,7 +196,9 @@ class TestExtendedMethods(unittest.TestCase):
 
     def test_ensembles_evaluate(self) -> None:
         X, y = linear_data()
-        evaluator: RegressionEvaluator = RegressionEvaluator(KFoldSplitter(n_splits=3))
+        evaluator: RegressionEvaluator = RegressionEvaluator(
+            SplitterConfig(SplitterMethod.K_FOLD, {"n_splits": 3})
+        )
         report = evaluator.evaluate(
             StackingParameters(
                 estimators={

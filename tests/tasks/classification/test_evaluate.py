@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from typing import cast
 
 import numpy as np
 from array_type import IndexArray, NumericArray
@@ -13,20 +14,19 @@ from classreg.tasks.classification import (
     EvaluationPartition,
     EvaluationReport,
     KNearestNeighborsParameters,
-    LeaveOneGroupOutSplitter,
     LogisticRegressionParameters,
     MetricSummary,
     MetricValues,
     ModelEvaluation,
     RandomForestParameters,
-    StratifiedGroupKFoldSplitter,
+    SplitterConfig,
+    SplitterMethod,
     StratifiedHoldoutSplitter,
     SVCParameters,
-    TimeSeriesSplitter,
 )
 from classreg.tasks.classification.types import GroupArray, LabelArray
-from tests.tasks.classification.fixed_splitter import FixedSplitter
 from tests.tasks.classification.helpers import (
+    PREDEFINED_FOLDS,
     noise_features,
     separable_blobs,
     single_class_test_folds,
@@ -62,7 +62,7 @@ class TestEvaluate(unittest.TestCase):
     def test_overfitting_shows_as_train_test_gap(self) -> None:
         X, y = noise_features()
         model: ModelEvaluation[MetricValues] = (
-            ClassificationEvaluator(baseline=None)
+            ClassificationEvaluator(is_baseline_evaluated=False)
             .evaluate(DecisionTreeParameters(), X, y)
             .model
         )
@@ -84,7 +84,8 @@ class TestEvaluate(unittest.TestCase):
         X_with_test_outlier: NumericArray = X.copy()
         X_with_test_outlier[test_indices[:1], 0] = 1e9
         evaluator: ClassificationEvaluator = ClassificationEvaluator(
-            splitter=splitter, baseline=None
+            splitter=SplitterConfig.from_splitter(splitter),
+            is_baseline_evaluated=False,
         )
         clean: EvaluationReport[MetricValues] = evaluator.evaluate(
             KNearestNeighborsParameters(), X, y
@@ -123,7 +124,7 @@ class TestEvaluate(unittest.TestCase):
     def test_no_baseline(self) -> None:
         X, y = separable_blobs()
         report: EvaluationReport[MetricValues] = ClassificationEvaluator(
-            baseline=None
+            is_baseline_evaluated=False
         ).evaluate(LogisticRegressionParameters(), X, y)
         self.assertIsNone(report.baseline)
         with self.assertRaises(ValueError):
@@ -143,24 +144,54 @@ class TestEvaluate(unittest.TestCase):
     def test_holdout_has_unknown_variability(self) -> None:
         X, y = separable_blobs()
         report: EvaluationReport[MetricValues] = ClassificationEvaluator(
-            splitter=StratifiedHoldoutSplitter()
+            splitter=SplitterConfig(SplitterMethod.STRATIFIED_HOLDOUT)
         ).evaluate(LogisticRegressionParameters(), X, y)
         summary: MetricSummary = report.model.summarize(ClassificationMetric.ACCURACY)
         self.assertIsNone(summary.std)
         self.assertEqual(summary.num_folds, 1)
 
+    def test_group_splitter_without_groups_raises(self) -> None:
+        X, y = separable_blobs(num_samples_per_class=20)
+        evaluator: ClassificationEvaluator = ClassificationEvaluator(
+            splitter=SplitterConfig(SplitterMethod.STRATIFIED_GROUP_K_FOLD)
+        )
+        with self.assertRaises(ValueError):
+            _ = evaluator.evaluate(LogisticRegressionParameters(), X, y)
+
+    def test_invalid_settings_raise(self) -> None:
+        with self.assertRaises(TypeError):
+            _ = ClassificationEvaluator(
+                is_baseline_evaluated=cast(bool, cast(object, 1))
+            )
+        with self.assertRaises(TypeError):
+            _ = ClassificationEvaluator(
+                splitter=cast(SplitterConfig, cast(object, StratifiedHoldoutSplitter()))
+            )
+
     def test_group_splitter(self) -> None:
         X, y = separable_blobs(num_samples_per_class=20)
         groups: GroupArray = np.arange(y.size) % 12
         report: EvaluationReport[MetricValues] = ClassificationEvaluator(
-            splitter=StratifiedGroupKFoldSplitter(groups=groups, n_splits=3)
-        ).evaluate(LogisticRegressionParameters(), X, y)
+            splitter=SplitterConfig(
+                SplitterMethod.STRATIFIED_GROUP_K_FOLD, {"n_splits": 3}
+            )
+        ).evaluate(LogisticRegressionParameters(), X, y, groups=groups)
         self.assertEqual(len(report.model.folds), 3)
 
     def test_leave_one_group_out(self) -> None:
         X, y = separable_blobs(num_samples_per_class=20)
         report: EvaluationReport[MetricValues] = ClassificationEvaluator(
-            splitter=LeaveOneGroupOutSplitter(groups=np.arange(y.size) % 6)
+            splitter=SplitterConfig(SplitterMethod.LEAVE_ONE_GROUP_OUT)
+        ).evaluate(LogisticRegressionParameters(), X, y, groups=np.arange(y.size) % 6)
+        self.assertEqual(len(report.model.folds), 6)
+
+    def test_repeated_splitter_reports_every_fold(self) -> None:
+        X, y = separable_blobs()
+        report: EvaluationReport[MetricValues] = ClassificationEvaluator(
+            splitter=SplitterConfig(
+                SplitterMethod.REPEATED_STRATIFIED_K_FOLD,
+                {"n_splits": 3, "n_repeats": 2},
+            )
         ).evaluate(LogisticRegressionParameters(), X, y)
         self.assertEqual(len(report.model.folds), 6)
 
@@ -168,7 +199,7 @@ class TestEvaluate(unittest.TestCase):
         X: NumericArray = np.arange(60.0).reshape(-1, 1)
         y: LabelArray = np.array([0, 1] * 25 + [2] * 10)
         evaluator: ClassificationEvaluator = ClassificationEvaluator(
-            splitter=TimeSeriesSplitter(n_splits=3)
+            splitter=SplitterConfig(SplitterMethod.TIME_SERIES, {"n_splits": 3})
         )
         with self.assertRaises(ValueError):
             _ = evaluator.evaluate(LogisticRegressionParameters(), X, y)
@@ -186,10 +217,10 @@ class TestEvaluate(unittest.TestCase):
         self.assertIn("-", log_loss_row)
 
     def test_baseline_improvement_needs_shared_folds(self) -> None:
-        X, y, splitter = single_class_test_folds()
+        X, y, test_folds = single_class_test_folds()
         report: EvaluationReport[MetricValues] = ClassificationEvaluator(
-            splitter=splitter
-        ).evaluate(KNearestNeighborsParameters(n_neighbors=1), X, y)
+            splitter=PREDEFINED_FOLDS
+        ).evaluate(KNearestNeighborsParameters(n_neighbors=1), X, y, groups=test_folds)
         self.assertEqual(
             report.model.get_defined_fold_indices(
                 ClassificationMetric.MATTHEWS_CORRELATION
@@ -201,14 +232,6 @@ class TestEvaluate(unittest.TestCase):
                 ClassificationMetric.MATTHEWS_CORRELATION
             )
         _ = report.get_baseline_improvement(ClassificationMetric.ACCURACY)
-
-    def test_splitter_without_splits_raises(self) -> None:
-        X, y = separable_blobs()
-        evaluator: ClassificationEvaluator = ClassificationEvaluator(
-            splitter=FixedSplitter(splits=())
-        )
-        with self.assertRaises(ValueError):
-            _ = evaluator.evaluate(LogisticRegressionParameters(), X, y)
 
 
 if __name__ == "__main__":

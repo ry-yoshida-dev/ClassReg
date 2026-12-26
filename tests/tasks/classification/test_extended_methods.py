@@ -35,8 +35,9 @@ from classreg.tasks.classification import (
     RadiusNeighborsOutlierHandling,
     RadiusNeighborsParameters,
     RidgeClassifierParameters,
+    SplitterConfig,
+    SplitterMethod,
     StackingParameters,
-    StratifiedKFoldSplitter,
     VotingParameters,
 )
 from classreg.tasks.classification.types import LabelArray
@@ -238,7 +239,7 @@ class TestExtendedMethods(unittest.TestCase):
     def test_stacking_evaluates_across_folds(self) -> None:
         cancer = load_breast_cancer()
         evaluator: ClassificationEvaluator = ClassificationEvaluator(
-            StratifiedKFoldSplitter(n_splits=3)
+            SplitterConfig(SplitterMethod.STRATIFIED_K_FOLD, {"n_splits": 3})
         )
         report = evaluator.evaluate(
             StackingParameters(

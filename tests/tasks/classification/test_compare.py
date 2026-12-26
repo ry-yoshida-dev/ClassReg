@@ -11,10 +11,12 @@ from classreg.tasks.classification import (
     LogisticRegressionParameters,
     MetricValues,
     ModelComparison,
-    StratifiedKFoldSplitter,
+    SplitterConfig,
+    SplitterMethod,
     SVCParameters,
 )
 from tests.tasks.classification.helpers import (
+    PREDEFINED_FOLDS,
     noise_features,
     separable_blobs,
     single_class_test_folds,
@@ -57,7 +59,7 @@ class TestCompare(unittest.TestCase):
     def test_candidates_share_splits(self) -> None:
         X, y = noise_features()
         evaluator: ClassificationEvaluator = ClassificationEvaluator(
-            splitter=StratifiedKFoldSplitter(n_splits=3)
+            splitter=SplitterConfig(SplitterMethod.STRATIFIED_K_FOLD, {"n_splits": 3})
         )
         comparison: ModelComparison[MetricValues] = evaluator.compare(
             {"first": DecisionTreeParameters(), "second": DecisionTreeParameters()},
@@ -88,9 +90,9 @@ class TestCompare(unittest.TestCase):
             )
 
     def test_partially_defined_metric_cannot_rank(self) -> None:
-        X, y, splitter = single_class_test_folds()
+        X, y, test_folds = single_class_test_folds()
         with self.assertRaisesRegex(ValueError, "cannot rank by matthews_correlation"):
-            _ = ClassificationEvaluator(splitter=splitter).compare(
+            _ = ClassificationEvaluator(splitter=PREDEFINED_FOLDS).compare(
                 {
                     "majority": BaselineParameters(),
                     "neighbors": KNearestNeighborsParameters(n_neighbors=1),
@@ -98,12 +100,13 @@ class TestCompare(unittest.TestCase):
                 X,
                 y,
                 metric=ClassificationMetric.MATTHEWS_CORRELATION,
+                groups=test_folds,
             )
 
     def test_metric_defined_on_all_folds_ranks_despite_single_class_fold(self) -> None:
-        X, y, splitter = single_class_test_folds()
+        X, y, test_folds = single_class_test_folds()
         comparison: ModelComparison[MetricValues] = ClassificationEvaluator(
-            splitter=splitter
+            splitter=PREDEFINED_FOLDS
         ).compare(
             {
                 "majority": BaselineParameters(),
@@ -111,18 +114,20 @@ class TestCompare(unittest.TestCase):
             },
             X,
             y,
+            groups=test_folds,
         )
         self.assertEqual(len(comparison.ranking), 2)
 
     def test_table_omits_baseline_defined_on_other_folds(self) -> None:
-        X, y, splitter = single_class_test_folds()
+        X, y, test_folds = single_class_test_folds()
         comparison: ModelComparison[MetricValues] = ClassificationEvaluator(
-            splitter=splitter
+            splitter=PREDEFINED_FOLDS
         ).compare(
             {"neighbors": KNearestNeighborsParameters(n_neighbors=1)},
             X,
             y,
             metric=ClassificationMetric.MATTHEWS_CORRELATION,
+            groups=test_folds,
         )
         self.assertNotIn("(baseline)", comparison.format_table())
 

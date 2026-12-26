@@ -6,10 +6,9 @@ from functools import reduce
 from typing import override
 
 from array_type import NumericArray
-from data_splitter import StratifiedKFoldSplitter
+from data_splitter import GroupArray, SplitterConfig, SplitterMethod
 
 from ...evaluation import (
-    DatasetSplitter,
     EvaluableParametersLike,
     EvaluableProcessorLike,
     EvaluationReport,
@@ -20,7 +19,8 @@ from ...evaluation import (
     SupervisedEvaluator,
 )
 from .dataset import ClassificationDataset
-from .methods import BaselineParameters
+from .method import ClassificationMethod
+from .method_config import ClassificationMethodConfig
 from .metrics import (
     ClassificationMetric,
     ClassScoreKind,
@@ -45,17 +45,23 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
 
     Attributes
     ----------
-    splitter : DatasetSplitter
+    splitter : SplitterConfig
         The strategy that partitions the dataset.
-    baseline : EvaluableParametersLike[LabelScalar, MetricValues] | None
-        The reference model evaluated on the same splits; None to skip it.
+    baseline : ClassificationMethodConfig
+        The reference model evaluated on the same splits.
+    is_baseline_evaluated : bool
+        Whether the baseline is evaluated; False to skip it.
     sample_weight_scope : SampleWeightScope
         Where per-sample weights apply, when they are given.
     """
 
-    splitter: DatasetSplitter = field(default_factory=StratifiedKFoldSplitter)
-    baseline: EvaluableParametersLike[LabelScalar, MetricValues] | None = field(
-        default_factory=BaselineParameters
+    splitter: SplitterConfig = field(
+        default_factory=lambda: SplitterConfig(SplitterMethod.STRATIFIED_K_FOLD)
+    )
+    baseline: ClassificationMethodConfig = field(
+        default_factory=lambda: ClassificationMethodConfig(
+            ClassificationMethod.BASELINE
+        )
     )
 
     @staticmethod
@@ -90,6 +96,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
         y: LabelArray,
         importance: PermutationImportance[MetricValues] | None = None,
         sample_weight: WeightArray | None = None,
+        groups: GroupArray | None = None,
     ) -> EvaluationReport[MetricValues]:
         """
         Evaluate one model configuration.
@@ -109,6 +116,10 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
         sample_weight : WeightArray | None
             Non-negative per-sample weights, applied as sample_weight_scope
             says; None to weight all samples equally.
+        groups : GroupArray | None
+            The group identifier of each sample, with shape (n_samples,);
+            required by splitters that keep groups together or fix the test
+            folds in advance, and ignored by the others.
 
         Returns
         -------
@@ -127,7 +138,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
                 {parameters.build_processor().method.value: parameters},
                 importance.metric,
             )
-        return super().evaluate(parameters, X, y, importance, sample_weight)
+        return super().evaluate(parameters, X, y, importance, sample_weight, groups)
 
     @override
     def compare(
@@ -137,6 +148,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
         y: LabelArray,
         metric: MetricLike[MetricValues] = ClassificationMetric.MACRO_F1,
         sample_weight: WeightArray | None = None,
+        groups: GroupArray | None = None,
     ) -> ModelComparison[MetricValues]:
         """
         Rank model configurations evaluated on identical splits.
@@ -154,6 +166,10 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
         sample_weight : WeightArray | None
             Non-negative per-sample weights, applied as sample_weight_scope
             says; None to weight all samples equally.
+        groups : GroupArray | None
+            The group identifier of each sample, with shape (n_samples,);
+            required by splitters that keep groups together or fix the test
+            folds in advance, and ignored by the others.
 
         Returns
         -------
@@ -167,7 +183,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
             detected before any training, or for the reasons of the base method.
         """
         self._validate_candidates(candidates, metric)
-        return super().compare(candidates, X, y, metric, sample_weight)
+        return super().compare(candidates, X, y, metric, sample_weight, groups)
 
     @staticmethod
     def _validate_candidates(

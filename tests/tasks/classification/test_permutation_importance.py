@@ -16,8 +16,12 @@ from classreg.tasks.classification import (
     MetricValues,
     PermutationImportance,
 )
-from tests.tasks.classification.fixed_splitter import FixedSplitter
-from tests.tasks.classification.helpers import single_class_test_folds
+from classreg.tasks.classification.types import GroupArray
+from tests.tasks.classification.helpers import (
+    PREDEFINED_FOLDS,
+    TRAINING_GROUP,
+    single_class_test_folds,
+)
 
 
 def _one_informative_feature() -> tuple[NumericArray, NDArray[np.int64]]:
@@ -51,28 +55,34 @@ class TestClassificationPermutationImportance(unittest.TestCase):
             )
 
     def test_skips_folds_where_metric_is_undefined(self) -> None:
-        X, y, splitter = single_class_test_folds()
+        X, y, test_folds = single_class_test_folds()
         evaluator: ClassificationEvaluator = ClassificationEvaluator(
-            splitter=splitter, baseline=None
+            splitter=PREDEFINED_FOLDS, is_baseline_evaluated=False
         )
         report: EvaluationReport[MetricValues] = evaluator.evaluate(
             LogisticRegressionParameters(),
             X,
             y,
             importance=PermutationImportance(ClassificationMetric.ROC_AUC, n_repeats=3),
+            groups=test_folds,
         )
         self.assertIsNone(report.model.folds[0].feature_importance)
         self.assertEqual(report.get_feature_importance().num_observations, 3)
 
     def test_metric_undefined_in_every_fold_raises(self) -> None:
-        X, y, splitter = single_class_test_folds()
-        only_first: FixedSplitter = FixedSplitter(splits=splitter.splits[:1])
+        X, y, test_folds = single_class_test_folds()
+        only_first: GroupArray = test_folds.copy()
+        only_first[only_first == 1] = TRAINING_GROUP
+        evaluator: ClassificationEvaluator = ClassificationEvaluator(
+            splitter=PREDEFINED_FOLDS, is_baseline_evaluated=False
+        )
         with self.assertRaises(ValueError):
-            _ = ClassificationEvaluator(splitter=only_first, baseline=None).evaluate(
+            _ = evaluator.evaluate(
                 LogisticRegressionParameters(),
                 X,
                 y,
                 importance=PermutationImportance(ClassificationMetric.ROC_AUC),
+                groups=only_first,
             )
 
 

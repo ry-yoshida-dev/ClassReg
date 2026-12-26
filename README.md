@@ -9,7 +9,7 @@ ClassReg (`classreg`) wraps scikit-learn classifiers and regressors behind a sma
 | Classification | `classreg.tasks.classification` | [30 methods](src/classreg/tasks/classification/methods/README.md), from logistic regression and SVC to tree ensembles, naive Bayes, and stacking |
 | Regression | `classreg.tasks.regression` | [38 methods](src/classreg/tasks/regression/methods/README.md), from linear and generalized linear models to SVR, tree ensembles, and stacking |
 
-Each task package exports everything needed for that task; the top-level `classreg` package exports only the shared components. Scaling comes from [DataScaler](https://github.com/ry-yoshida-dev/DataScaler) and splitting from [DataSplitter](https://github.com/ry-yoshida-dev/DataSplitter); their main classes are re-exported here.
+Each task package exports everything needed for that task; the top-level `classreg` package exports only the shared components. Scaling comes from [DataScaler](https://github.com/ry-yoshida-dev/DataScaler) and splitting from [DataSplitter](https://github.com/ry-yoshida-dev/DataSplitter); their main classes, including `SplitterConfig`, `SplitterMethod`, and `GroupArray`, are re-exported here.
 
 ## Installation
 
@@ -70,14 +70,45 @@ from classreg.tasks.regression import (
     LassoParameters,
     RegressionEvaluator,
     RidgeParameters,
-    TimeSeriesSplitter,
+    SplitterConfig,
+    SplitterMethod,
 )
 
-evaluator = RegressionEvaluator(splitter=TimeSeriesSplitter(n_splits=5))
+evaluator = RegressionEvaluator(
+    splitter=SplitterConfig(SplitterMethod.TIME_SERIES, {"n_splits": 5})
+)
 comparison = evaluator.compare(
     {"ridge": RidgeParameters(), "lasso": LassoParameters(alpha=0.1)}, X, y
 )
 print(comparison.best.name)
+```
+
+Keep the samples of one group, such as one patient, on the same side of every split by passing the groups with the data:
+
+```python
+from classreg.tasks.classification import (
+    ClassificationEvaluator,
+    RandomForestParameters,
+    SplitterConfig,
+    SplitterMethod,
+)
+
+evaluator = ClassificationEvaluator(
+    splitter=SplitterConfig(SplitterMethod.STRATIFIED_GROUP_K_FOLD)
+)
+report = evaluator.evaluate(RandomForestParameters(), X, y, groups=patient_ids)
+```
+
+Build an evaluator from a config section:
+
+```python
+evaluator = DataclassInitializer.build(
+    ClassificationEvaluator,
+    {
+        "splitter": {"method": "StratifiedKFold", "parameters": {"n_splits": 10}},
+        "baseline": {"method": "Baseline", "parameters": {"strategy": "most_frequent"}},
+    },
+)
 ```
 
 Measure which features the model relies on, on the test partition of each fold:
