@@ -1,0 +1,10 @@
+method: RadiusNeighbors
+parameters:
+  radius: 1.0
+  weighting: uniform
+  algorithm: auto
+  leaf_size: 30
+  metric: euclidean
+  outlier_handling: raise
+  n_jobs: null
+  scaling: standard

@@ -1,0 +1,5 @@
+method: CategoricalNaiveBayes
+parameters:
+  alpha: 1.0
+  min_categories: null
+  is_prior_fitted: true

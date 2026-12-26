@@ -2,7 +2,7 @@
 
 ## Overview
 
-Task-independent estimation of generalization performance. `SupervisedEvaluator` measures a model and a baseline on the same splits, optionally with the permutation importance of each feature on the test partitions, and compares model configurations by one metric.
+Task-independent estimation of generalization performance. `SupervisedEvaluator` measures a model and a baseline on the same splits, optionally with the permutation importance of each feature on the test partitions, and compares model configurations by one metric. The splitter is a DataSplitter `SplitterConfig` and the baseline a method config, so evaluators build from a config section; groups are per-sample data and go to `evaluate` and `compare` with the features and targets.
 
 ## Components
 

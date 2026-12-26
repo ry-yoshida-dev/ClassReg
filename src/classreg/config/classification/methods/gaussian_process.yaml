@@ -1,0 +1,8 @@
+method: GaussianProcess
+parameters:
+  kernel: rbf
+  n_restarts_optimizer: 0
+  max_iter_predict: 100
+  n_jobs: null
+  scaling: standard
+  random_state: 114514

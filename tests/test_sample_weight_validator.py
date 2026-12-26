@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 from array_type import FloatArray
 
-from classreg.sample_weight_validator import SampleWeightValidator
+from classreg.sample_weight.validator import SampleWeightValidator
 
 
 class TestValidate(unittest.TestCase):

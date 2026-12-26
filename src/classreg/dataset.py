@@ -8,7 +8,7 @@ import numpy as np
 from array_type import IndexArray, NumericArray
 from numpy.typing import NDArray
 
-from .sample_weight_validator import SampleWeightValidator
+from .sample_weight.validator import SampleWeightValidator
 from .types import WeightArray
 
 

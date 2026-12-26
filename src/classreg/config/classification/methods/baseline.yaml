@@ -1,0 +1,4 @@
+method: Baseline
+parameters:
+  strategy: prior
+  random_state: 114514

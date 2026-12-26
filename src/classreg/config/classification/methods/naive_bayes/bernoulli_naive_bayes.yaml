@@ -1,0 +1,6 @@
+method: BernoulliNaiveBayes
+parameters:
+  alpha: 1.0
+  binarize_threshold: 0.0
+  is_prior_fitted: true
+  scaling: standard

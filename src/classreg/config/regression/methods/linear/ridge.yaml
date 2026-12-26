@@ -1,0 +1,8 @@
+method: Ridge
+parameters:
+  alpha: 1.0
+  is_intercept_fitted: true
+  max_iter: null
+  tol: 0.0001
+  scaling: standard
+  random_state: 114514

@@ -1,0 +1,7 @@
+# tol is the squared norm of the residual at which fitting stops; set it for the scale of the target.
+method: OrthogonalMatchingPursuit
+parameters:
+  n_nonzero_coefs: null
+  tol: 0.001
+  is_intercept_fitted: true
+  scaling: standard

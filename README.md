@@ -6,10 +6,10 @@ ClassReg (`classreg`) wraps scikit-learn classifiers and regressors behind a sma
 
 | Task | Package | Methods |
 | --- | --- | --- |
-| Classification | `classreg.classification` | [30 methods](src/classreg/classification/methods/README.md), from logistic regression and SVC to tree ensembles, naive Bayes, and stacking |
-| Regression | `classreg.regression` | [38 methods](src/classreg/regression/methods/README.md), from linear and generalized linear models to SVR, tree ensembles, and stacking |
+| Classification | `classreg.tasks.classification` | [30 methods](src/classreg/tasks/classification/methods/README.md), from logistic regression and SVC to tree ensembles, naive Bayes, and stacking |
+| Regression | `classreg.tasks.regression` | [38 methods](src/classreg/tasks/regression/methods/README.md), from linear and generalized linear models to SVR, tree ensembles, and stacking |
 
-Each task package exports everything needed for that task; the top-level `classreg` package exports only the shared components. Scaling comes from [DataScaler](https://github.com/ry-yoshida-dev/DataScaler) and splitting from [DataSplitter](https://github.com/ry-yoshida-dev/DataSplitter); their main classes are re-exported here.
+Each task package exports everything needed for that task; the top-level `classreg` package exports only the shared components. Scaling comes from [DataScaler](https://github.com/ry-yoshida-dev/DataScaler) and splitting from [DataSplitter](https://github.com/ry-yoshida-dev/DataSplitter); their main classes, including `SplitterConfig`, `SplitterMethod`, and `GroupArray`, are re-exported here.
 
 ## Installation
 
@@ -28,7 +28,7 @@ pip install ".[shap]"
 Train a classifier and measure it on separate test data:
 
 ```python
-from classreg.classification import RandomForestParameters
+from classreg.tasks.classification import RandomForestParameters
 
 processor = RandomForestParameters(n_estimators=200).build_processor()
 processor.fit(X_train, y_train)
@@ -36,10 +36,23 @@ metrics = processor.evaluate(X_test, y_test)
 print(metrics.macro_f1, metrics.roc_auc)
 ```
 
+Build a model from a config section naming the method, starting from the YAML presets in [src/classreg/config/](src/classreg/config/README.md):
+
+```python
+from dataclass_initializer import DataclassInitializer
+from classreg.tasks.classification import ClassificationMethodConfig
+
+config = DataclassInitializer.build(
+    ClassificationMethodConfig,
+    {"method": "RandomForest", "parameters": {"n_estimators": 200}},
+)
+processor = config.build_processor()
+```
+
 Cross-validate a classifier against the baseline:
 
 ```python
-from classreg.classification import (
+from classreg.tasks.classification import (
     ClassificationEvaluator,
     ClassificationMetric,
     LogisticRegressionParameters,
@@ -53,24 +66,55 @@ print(report.get_baseline_improvement(ClassificationMetric.MACRO_F1))
 Rank regressors on identical splits, choosing a splitter that respects temporal order:
 
 ```python
-from classreg.regression import (
+from classreg.tasks.regression import (
     LassoParameters,
     RegressionEvaluator,
     RidgeParameters,
-    TimeSeriesSplitter,
+    SplitterConfig,
+    SplitterMethod,
 )
 
-evaluator = RegressionEvaluator(splitter=TimeSeriesSplitter(n_splits=5))
+evaluator = RegressionEvaluator(
+    splitter=SplitterConfig(SplitterMethod.TIME_SERIES, {"n_splits": 5})
+)
 comparison = evaluator.compare(
     {"ridge": RidgeParameters(), "lasso": LassoParameters(alpha=0.1)}, X, y
 )
 print(comparison.best.name)
 ```
 
+Keep the samples of one group, such as one patient, on the same side of every split by passing the groups with the data:
+
+```python
+from classreg.tasks.classification import (
+    ClassificationEvaluator,
+    RandomForestParameters,
+    SplitterConfig,
+    SplitterMethod,
+)
+
+evaluator = ClassificationEvaluator(
+    splitter=SplitterConfig(SplitterMethod.STRATIFIED_GROUP_K_FOLD)
+)
+report = evaluator.evaluate(RandomForestParameters(), X, y, groups=patient_ids)
+```
+
+Build an evaluator from a config section, starting from the `evaluator.yaml` preset of each task:
+
+```python
+evaluator = DataclassInitializer.build(
+    ClassificationEvaluator,
+    {
+        "splitter": {"method": "StratifiedKFold", "parameters": {"n_splits": 10}},
+        "baseline": {"method": "Baseline", "parameters": {"strategy": "most_frequent"}},
+    },
+)
+```
+
 Measure which features the model relies on, on the test partition of each fold:
 
 ```python
-from classreg.regression import (
+from classreg.tasks.regression import (
     PermutationImportance,
     RandomForestParameters,
     RegressionEvaluator,

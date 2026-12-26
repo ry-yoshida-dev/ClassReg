@@ -6,8 +6,9 @@ from dataclasses import dataclass
 
 import numpy as np
 from array_type import NumericArray
-from data_splitter import DatasetSplitter, DataSplit
+from data_splitter import DataSplit, GroupArray, SplitterConfig
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 
 from ..dataset import SupervisedDataset
 from ..feature_importance import FeatureImportance
@@ -38,17 +39,35 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
 
     Attributes
     ----------
-    splitter : DatasetSplitter
+    splitter : SplitterConfig
         The strategy that partitions the dataset.
-    baseline : EvaluableParametersLike[TargetT, MetricsT] | None
-        The reference model evaluated on the same splits; None to skip it.
+    baseline : EvaluableParametersLike[TargetT, MetricsT]
+        The reference model evaluated on the same splits.
+    is_baseline_evaluated : bool
+        Whether the baseline is evaluated; False to skip it.
     sample_weight_scope : SampleWeightScope
         Where per-sample weights apply, when they are given.
+
+    Raises
+    ------
+    TypeError
+        If splitter is not a SplitterConfig, is_baseline_evaluated is not a
+        boolean, or sample_weight_scope is not a SampleWeightScope.
     """
 
-    splitter: DatasetSplitter
-    baseline: EvaluableParametersLike[TargetT, MetricsT] | None
+    splitter: SplitterConfig
+    baseline: EvaluableParametersLike[TargetT, MetricsT]
+    is_baseline_evaluated: bool = True
     sample_weight_scope: SampleWeightScope = SampleWeightScope.TRAINING_AND_EVALUATION
+
+    def __post_init__(self) -> None:
+        ParameterValidator.require_instances(SplitterConfig, splitter=self.splitter)
+        ParameterValidator.require_booleans(
+            is_baseline_evaluated=self.is_baseline_evaluated
+        )
+        ParameterValidator.require_instances(
+            SampleWeightScope, sample_weight_scope=self.sample_weight_scope
+        )
 
     def evaluate(
         self,
@@ -57,6 +76,7 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         y: NDArray[TargetT],
         importance: PermutationImportance[MetricsT] | None = None,
         sample_weight: WeightArray | None = None,
+        groups: GroupArray | None = None,
     ) -> EvaluationReport[MetricsT]:
         """
         Evaluate one model configuration.
@@ -76,6 +96,10 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         sample_weight : WeightArray | None
             Non-negative per-sample weights, applied as sample_weight_scope
             says; None to weight all samples equally.
+        groups : GroupArray | None
+            The group identifier of each sample, with shape (n_samples,);
+            required by splitters that keep groups together or fix the test
+            folds in advance, and ignored by the others.
 
         Returns
         -------
@@ -85,18 +109,21 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         Raises
         ------
         ValueError
-            If the data is invalid, a split cannot be trained and tested on,
-            the importance metric is undefined in every test partition, or
-            weights are given and the model or the baseline does not support
-            them, or a fold has no positive weight where it needs one, both
-            detected before any training.
+            If the data is invalid, groups are missing or invalid for the
+            splitter, a split cannot be trained and tested on, the importance
+            metric is undefined in every test partition, or weights are given
+            and the model or the baseline does not support them, or a fold has
+            no positive weight where it needs one, both detected before any
+            training.
+        TypeError
+            If groups do not hold integer or string identifiers.
         """
         dataset: SupervisedDataset[TargetT] = self._build_dataset(X, y, sample_weight)
         processor: EvaluableProcessorLike[TargetT, MetricsT] = (
             parameters.build_processor()
         )
         self._validate_weight_support({processor.method.value: processor}, dataset)
-        splits: tuple[DataSplit, ...] = self.splitter.split(dataset.X, dataset.y)
+        splits: tuple[DataSplit, ...] = self._split(dataset, groups)
         self._validate_split_weights(dataset, splits)
         model: ModelEvaluation[MetricsT] = self._evaluate_on_splits(
             parameters, dataset, splits, importance
@@ -118,6 +145,7 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         y: NDArray[TargetT],
         metric: MetricLike[MetricsT],
         sample_weight: WeightArray | None = None,
+        groups: GroupArray | None = None,
     ) -> ModelComparison[MetricsT]:
         """
         Rank model configurations evaluated on identical splits.
@@ -135,6 +163,10 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         sample_weight : WeightArray | None
             Non-negative per-sample weights, applied as sample_weight_scope
             says; None to weight all samples equally.
+        groups : GroupArray | None
+            The group identifier of each sample, with shape (n_samples,);
+            required by splitters that keep groups together or fix the test
+            folds in advance, and ignored by the others.
 
         Returns
         -------
@@ -144,11 +176,14 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         Raises
         ------
         ValueError
-            If there are no candidates, the data is invalid, the metric is
-            undefined in any test fold of a candidate, which would make its mean
-            incomparable to the others, or weights are given and a candidate or
-            the baseline does not support them, or a fold has no positive
-            weight where it needs one, both detected before any training.
+            If there are no candidates, the data is invalid, groups are missing
+            or invalid for the splitter, the metric is undefined in any test
+            fold of a candidate, which would make its mean incomparable to the
+            others, or weights are given and a candidate or the baseline does
+            not support them, or a fold has no positive weight where it needs
+            one, both detected before any training.
+        TypeError
+            If groups do not hold integer or string identifiers.
         """
         if not candidates:
             raise ValueError("candidates must not be empty")
@@ -160,7 +195,7 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
             },
             dataset,
         )
-        splits: tuple[DataSplit, ...] = self.splitter.split(dataset.X, dataset.y)
+        splits: tuple[DataSplit, ...] = self._split(dataset, groups)
         self._validate_split_weights(dataset, splits)
         evaluated: list[RankedModel[MetricsT]] = [
             self._rank_candidate(name, parameters, dataset, splits, metric)
@@ -185,6 +220,11 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         sample_weight: WeightArray | None,
     ) -> SupervisedDataset[TargetT]: ...
 
+    def _split(
+        self, dataset: SupervisedDataset[TargetT], groups: GroupArray | None
+    ) -> tuple[DataSplit, ...]:
+        return self.splitter.build_splitter().split(dataset.X, dataset.y, groups)
+
     def _validate_weight_support(
         self,
         processors: Mapping[str, EvaluableProcessorLike[TargetT, MetricsT]],
@@ -193,7 +233,7 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         if dataset.sample_weight is None:
             return
         named: dict[str, EvaluableProcessorLike[TargetT, MetricsT]] = dict(processors)
-        if self.baseline is not None:
+        if self.is_baseline_evaluated:
             named["baseline"] = self.baseline.build_processor()
         for name, processor in named.items():
             if not processor.is_sample_weight_supported:
@@ -244,7 +284,7 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         dataset: SupervisedDataset[TargetT],
         splits: tuple[DataSplit, ...],
     ) -> ModelEvaluation[MetricsT] | None:
-        if self.baseline is None:
+        if not self.is_baseline_evaluated:
             return None
         return self._evaluate_on_splits(self.baseline, dataset, splits)
 

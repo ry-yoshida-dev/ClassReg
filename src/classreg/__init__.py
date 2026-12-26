@@ -7,6 +7,7 @@ from .evaluation import (
     EvaluationPartition,
     EvaluationReport,
     FoldEvaluation,
+    GroupArray,
     GroupKFoldSplitter,
     HoldoutSplitter,
     KFoldSplitter,
@@ -23,23 +24,24 @@ from .evaluation import (
     RepeatedGroupHoldoutSplitter,
     RepeatedHoldoutSplitter,
     RepeatedKFoldSplitter,
+    SplitterConfig,
+    SplitterMethod,
     SupervisedEvaluator,
     TimeSeriesSplitter,
 )
 from .feature_importance import FeatureImportance
-from .options import (
+from .hyperparameters import (
     GaussianProcessKernel,
     KNearestNeighborsAlgorithm,
     KNearestNeighborsMetric,
     KNearestNeighborsWeighting,
-    MonotonicConstraint,
     MultilayerPerceptronActivation,
     MultilayerPerceptronSolver,
     RandomForestMaxFeatures,
     SVMGamma,
     SVMKernel,
 )
-from .parameter_validator import ParameterValidator
+from .hyperparameters.monotonicity import MonotonicFeatures
 
 __all__ = [
     "DataSplit",
@@ -50,6 +52,7 @@ __all__ = [
     "FeatureScaling",
     "FoldEvaluation",
     "GaussianProcessKernel",
+    "GroupArray",
     "GroupKFoldSplitter",
     "HoldoutSplitter",
     "KFoldSplitter",
@@ -63,10 +66,9 @@ __all__ = [
     "MetricSummary",
     "ModelComparison",
     "ModelEvaluation",
-    "MonotonicConstraint",
+    "MonotonicFeatures",
     "MultilayerPerceptronActivation",
     "MultilayerPerceptronSolver",
-    "ParameterValidator",
     "PermutationImportance",
     "PredefinedSplitter",
     "RandomForestMaxFeatures",
@@ -76,6 +78,8 @@ __all__ = [
     "RepeatedKFoldSplitter",
     "SVMGamma",
     "SVMKernel",
+    "SplitterConfig",
+    "SplitterMethod",
     "SupervisedDataset",
     "SupervisedEvaluator",
     "TimeSeriesSplitter",

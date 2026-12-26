@@ -6,10 +6,10 @@ from typing import cast
 import numpy as np
 from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 
 from ..feature_importance import FeatureImportance
-from ..parameter_validator import ParameterValidator
-from ..random_state import DEFAULT_RANDOM_STATE
+from ..hyperparameters.random_state import DEFAULT_RANDOM_STATE
 from ..types import WeightArray
 from .protocols import EvaluableProcessorLike, MetricLike
 
