@@ -82,7 +82,6 @@ exclude-newer-package = {array-type = false, data-scaler = false, data-splitter 
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
 url = "https://ry-yoshida-dev.github.io/python-index/simple/"
-explicit = true
 
 [tool.uv.sources]
 array-type = {index = "ry-yoshida-dev"}
