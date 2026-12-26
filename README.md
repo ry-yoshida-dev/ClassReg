@@ -99,7 +99,7 @@ evaluator = ClassificationEvaluator(
 report = evaluator.evaluate(RandomForestParameters(), X, y, groups=patient_ids)
 ```
 
-Build an evaluator from a config section:
+Build an evaluator from a config section, starting from the `evaluator.yaml` preset of each task:
 
 ```python
 evaluator = DataclassInitializer.build(

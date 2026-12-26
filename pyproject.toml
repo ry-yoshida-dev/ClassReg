@@ -38,7 +38,7 @@ shap = [
 ]
 
 [tool.setuptools.package-data]
-classreg = ["config/*/*.yaml", "config/*/*/*.yaml"]
+classreg = ["config/*/*.yaml", "config/*/*/*.yaml", "config/*/*/*/*.yaml"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

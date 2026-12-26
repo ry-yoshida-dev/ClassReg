@@ -1,0 +1,13 @@
+splitter:
+  method: StratifiedKFold
+  parameters:
+    n_splits: 5
+    is_shuffled: true
+    random_state: 114514
+baseline:
+  method: Baseline
+  parameters:
+    strategy: prior
+    random_state: 114514
+is_baseline_evaluated: true
+sample_weight_scope: training_and_evaluation
