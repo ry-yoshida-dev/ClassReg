@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.neural_network import MLPClassifier
 
 from ......hyperparameters import (
@@ -9,7 +10,6 @@ from ......hyperparameters import (
     MultilayerPerceptronSolver,
 )
 from ......hyperparameters.random_state import DEFAULT_RANDOM_STATE
-from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
 from ....parameter import ClassificationParameters
 from ....processors import ProbabilisticClassificationProcessor
@@ -76,7 +76,7 @@ class MultilayerPerceptronParameters(
                 for index, size in enumerate(self.hidden_layer_sizes)
             },
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             alpha=self.alpha,
             learning_rate_init=self.learning_rate_init,
             tol=self.tol,

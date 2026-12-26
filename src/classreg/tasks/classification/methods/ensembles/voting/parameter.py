@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.ensemble import VotingClassifier
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
 from ....method_config import ClassificationMethodConfig
 from ....metrics import ClassScoreKind
@@ -52,7 +52,7 @@ class VotingParameters(ClassificationParameters, method=ClassificationMethod.VOT
             if self.weights.keys() != self.estimators.keys():
                 raise ValueError("weights must have one value per estimator name")
             for weight in self.weights.values():
-                ParameterValidator.require_not_nan(weight=weight)
+                ParameterValidator.require_real_numbers(weight=weight)
                 if weight < 0:
                     raise ValueError("weights must be non-negative")
             if not any(self.weights.values()):

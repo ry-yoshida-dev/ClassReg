@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.linear_model import LinearRegression
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor

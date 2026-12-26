@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.ensemble import AdaBoostClassifier
 from sklearn.tree import DecisionTreeClassifier
 
 from ......hyperparameters.random_state import DEFAULT_RANDOM_STATE
-from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
 from ....parameter import ClassificationParameters
 from ....processors import ProbabilisticClassificationProcessor
@@ -45,7 +45,7 @@ class AdaBoostParameters(
             max_depth=self.max_depth,
             random_state=self.random_state,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             learning_rate=self.learning_rate,
         )
         if self.n_estimators <= 0:

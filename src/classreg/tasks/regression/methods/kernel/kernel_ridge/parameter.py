@@ -2,12 +2,12 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.kernel_ridge import KernelRidge
 from sklearn.preprocessing import StandardScaler
 
 from ......hyperparameters import SVMKernel
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -56,14 +56,14 @@ class KernelRidgeParameters(RegressionParameters, method=RegressionMethod.KERNEL
         ParameterValidator.require_integers(
             degree=self.degree,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             alpha=self.alpha,
             coef0=self.coef0,
         )
         if self.alpha < 0:
             raise ValueError("alpha must be non-negative")
         if self.gamma is not None:
-            ParameterValidator.require_not_nan(gamma=self.gamma)
+            ParameterValidator.require_real_numbers(gamma=self.gamma)
             if self.gamma <= 0:
                 raise ValueError("gamma must be greater than 0 when set")
         if self.degree < 0:

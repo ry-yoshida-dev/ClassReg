@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.linear_model import LassoLarsIC
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -55,7 +55,7 @@ class LassoLarsInformationCriterionParameters(
         if self.max_iter <= 0:
             raise ValueError("max_iter must be greater than 0")
         if self.noise_variance is not None:
-            ParameterValidator.require_not_nan(noise_variance=self.noise_variance)
+            ParameterValidator.require_real_numbers(noise_variance=self.noise_variance)
             if self.noise_variance <= 0:
                 raise ValueError("noise_variance must be greater than 0 when set")
 

@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.neighbors import KNeighborsRegressor
 
 from ......hyperparameters import (
@@ -9,7 +10,6 @@ from ......hyperparameters import (
     KNearestNeighborsMetric,
     KNearestNeighborsWeighting,
 )
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor

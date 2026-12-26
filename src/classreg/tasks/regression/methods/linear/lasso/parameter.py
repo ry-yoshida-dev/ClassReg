@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.linear_model import Lasso
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -45,7 +45,7 @@ class LassoParameters(RegressionParameters, method=RegressionMethod.LASSO):
         ParameterValidator.require_integers(
             max_iter=self.max_iter,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             alpha=self.alpha,
             tol=self.tol,
         )

@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.gaussian_process import GaussianProcessClassifier
 
 from .....hyperparameters import GaussianProcessKernel
 from .....hyperparameters.random_state import DEFAULT_RANDOM_STATE
-from .....hyperparameters.validator import ParameterValidator
 from ...method import ClassificationMethod
 from ...parameter import ClassificationParameters
 from ...processors import (

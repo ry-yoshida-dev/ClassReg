@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.tree import DecisionTreeRegressor
 
 from ......hyperparameters.monotonicity import MonotonicFeatures
 from ......hyperparameters.random_state import DEFAULT_RANDOM_STATE
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -60,7 +60,7 @@ class DecisionTreeParameters(
             max_leaf_nodes=self.max_leaf_nodes,
             random_state=self.random_state,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             ccp_alpha=self.ccp_alpha,
         )
         if self.max_depth is not None and self.max_depth <= 0:

@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.isotonic import IsotonicRegression
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -43,9 +43,9 @@ class IsotonicParameters(RegressionParameters, method=RegressionMethod.ISOTONIC)
 
     def _validate_parameters(self) -> None:
         if self.y_min is not None:
-            ParameterValidator.require_not_nan(y_min=self.y_min)
+            ParameterValidator.require_real_numbers(y_min=self.y_min)
         if self.y_max is not None:
-            ParameterValidator.require_not_nan(y_max=self.y_max)
+            ParameterValidator.require_real_numbers(y_max=self.y_max)
         if (
             self.y_min is not None
             and self.y_max is not None

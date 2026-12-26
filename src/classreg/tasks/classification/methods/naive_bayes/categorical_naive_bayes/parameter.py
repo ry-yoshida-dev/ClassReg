@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.naive_bayes import CategoricalNB
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
 from ....parameter import ClassificationParameters
 from ....processors import (
@@ -44,7 +44,7 @@ class CategoricalNaiveBayesParameters(
         ParameterValidator.require_integers(
             min_categories=self.min_categories,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             alpha=self.alpha,
         )
         if self.alpha <= 0:

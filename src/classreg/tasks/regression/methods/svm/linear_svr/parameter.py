@@ -2,10 +2,10 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.svm import LinearSVR
 
 from ......hyperparameters.random_state import DEFAULT_RANDOM_STATE
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -58,7 +58,7 @@ class LinearSVRParameters(RegressionParameters, method=RegressionMethod.LINEAR_S
             max_iter=self.max_iter,
             random_state=self.random_state,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             C=self.C,
             epsilon=self.epsilon,
             tol=self.tol,

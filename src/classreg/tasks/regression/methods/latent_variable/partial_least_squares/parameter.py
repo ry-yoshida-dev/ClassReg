@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.cross_decomposition import PLSRegression
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -48,7 +48,7 @@ class PartialLeastSquaresParameters(
             n_components=self.n_components,
             max_iter=self.max_iter,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             tol=self.tol,
         )
         if self.n_components <= 0:

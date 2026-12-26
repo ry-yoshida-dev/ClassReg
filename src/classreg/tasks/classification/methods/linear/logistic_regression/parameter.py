@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling, ScalingKind
+from parameter_validator import ParameterValidator
 from sklearn.linear_model import LogisticRegression
 
 from ......hyperparameters.monotonicity import MonotonicFeatures
 from ......hyperparameters.random_state import DEFAULT_RANDOM_STATE
-from ......hyperparameters.validator import ParameterValidator
 from ....class_weighting import ClassWeighting
 from ....estimators import SignConstrainedLogisticRegression
 from ....method import ClassificationMethod
@@ -72,7 +72,7 @@ class LogisticRegressionParameters(
             max_iter=self.max_iter,
             random_state=self.random_state,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             C=self.C,
             tol=self.tol,
         )

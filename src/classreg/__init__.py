@@ -39,7 +39,6 @@ from .hyperparameters import (
     SVMKernel,
 )
 from .hyperparameters.monotonicity import MonotonicFeatures
-from .hyperparameters.validator import ParameterValidator
 
 __all__ = [
     "DataSplit",
@@ -66,7 +65,6 @@ __all__ = [
     "MonotonicFeatures",
     "MultilayerPerceptronActivation",
     "MultilayerPerceptronSolver",
-    "ParameterValidator",
     "PermutationImportance",
     "PredefinedSplitter",
     "RandomForestMaxFeatures",
