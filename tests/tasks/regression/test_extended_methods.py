@@ -19,7 +19,6 @@ from classreg.tasks.regression import (
     AutomaticRelevanceDeterminationParameters,
     BaggingParameters,
     BayesianRidgeParameters,
-    DecisionTreeParameters,
     ExtraTreeParameters,
     GammaParameters,
     GeneralizedLinearSolver,
@@ -41,10 +40,8 @@ from classreg.tasks.regression import (
     RegressionMethodConfig,
     RegressionParameters,
     RegressionProcessor,
-    RidgeParameters,
     StackingParameters,
     SVMKernel,
-    SVRParameters,
     TheilSenParameters,
     TweedieLink,
     TweedieParameters,
@@ -67,8 +64,18 @@ LINEAR_SIGNAL_PARAMETERS: tuple[RegressionParameters, ...] = (
     RadiusNeighborsParameters(radius=2.0),
     TheilSenParameters(),
     BaggingParameters(estimator=RegressionMethodConfig(RegressionMethod.RIDGE)),
-    StackingParameters(estimators=(RidgeParameters(), SVRParameters(C=10.0))),
-    VotingParameters(estimators=(RidgeParameters(), SVRParameters(C=10.0))),
+    StackingParameters(
+        estimators={
+            "ridge": RegressionMethodConfig(RegressionMethod.RIDGE),
+            "svr": RegressionMethodConfig(RegressionMethod.SVR, {"C": 10.0}),
+        }
+    ),
+    VotingParameters(
+        estimators={
+            "ridge": RegressionMethodConfig(RegressionMethod.RIDGE),
+            "svr": RegressionMethodConfig(RegressionMethod.SVR, {"C": 10.0}),
+        }
+    ),
 )
 
 
@@ -191,7 +198,11 @@ class TestExtendedMethods(unittest.TestCase):
         evaluator: RegressionEvaluator = RegressionEvaluator(KFoldSplitter(n_splits=3))
         report = evaluator.evaluate(
             StackingParameters(
-                estimators=(RidgeParameters(), DecisionTreeParameters()), n_splits=3
+                estimators={
+                    "ridge": RegressionMethodConfig(RegressionMethod.RIDGE),
+                    "tree": RegressionMethodConfig(RegressionMethod.DECISION_TREE),
+                },
+                n_splits=3,
             ),
             X,
             y,
@@ -270,7 +281,10 @@ class TestExtendedForwarding(unittest.TestCase):
         )
 
     def test_ensembles(self) -> None:
-        ridge: RidgeParameters = RidgeParameters()
+        ridges: dict[str, RegressionMethodConfig] = {
+            "first": RegressionMethodConfig(RegressionMethod.RIDGE),
+            "second": RegressionMethodConfig(RegressionMethod.RIDGE, {"alpha": 2.0}),
+        }
         bagging: object = final_estimator(
             BaggingParameters(
                 estimator=RegressionMethodConfig(RegressionMethod.RIDGE),
@@ -282,13 +296,11 @@ class TestExtendedForwarding(unittest.TestCase):
         self.assertIsInstance(bagging.estimator, Pipeline)
         stacking: object = final_estimator(
             StackingParameters(
-                estimators=(ridge, ridge), n_splits=3, is_feature_passthrough=True
+                estimators=ridges, n_splits=3, is_feature_passthrough=True
             ).build_processor()
         )
         assert isinstance(stacking, StackingRegressor)
-        self.assertEqual(
-            [name for name, _ in stacking.estimators], ["Ridge_0", "Ridge_1"]
-        )
+        self.assertEqual([name for name, _ in stacking.estimators], ["first", "second"])
         self.assertEqual(stacking.cv, 3)
         self.assertTrue(stacking.passthrough)
         final: object = stacking.final_estimator
@@ -296,7 +308,7 @@ class TestExtendedForwarding(unittest.TestCase):
         self.assertIsInstance(final.named_steps["estimator"], Ridge)
         voting: object = final_estimator(
             VotingParameters(
-                estimators=(ridge, ridge), weights=(1.0, 2.0)
+                estimators=ridges, weights={"first": 1.0, "second": 2.0}
             ).build_processor()
         )
         assert isinstance(voting, VotingRegressor)
@@ -305,7 +317,9 @@ class TestExtendedForwarding(unittest.TestCase):
 
 class TestExtendedValidation(unittest.TestCase):
     def test_invalid_values_are_rejected(self) -> None:
-        ridge: RidgeParameters = RidgeParameters()
+        ridge: dict[str, RegressionMethodConfig] = {
+            "ridge": RegressionMethodConfig(RegressionMethod.RIDGE)
+        }
         cases: dict[str, Callable[[], object]] = {
             "ard threshold": lambda: AutomaticRelevanceDeterminationParameters(
                 threshold_lambda=0.0
@@ -338,13 +352,11 @@ class TestExtendedValidation(unittest.TestCase):
             "theil sen subsamples": lambda: TheilSenParameters(n_subsamples=0),
             "bagging count": lambda: BaggingParameters(n_estimators=0),
             "bagging samples": lambda: BaggingParameters(max_samples=1.5),
-            "stacking empty": lambda: StackingParameters(estimators=()),
-            "stacking folds": lambda: StackingParameters(
-                estimators=(ridge,), n_splits=1
-            ),
-            "voting empty": lambda: VotingParameters(estimators=()),
+            "stacking empty": lambda: StackingParameters(estimators={}),
+            "stacking folds": lambda: StackingParameters(estimators=ridge, n_splits=1),
+            "voting empty": lambda: VotingParameters(estimators={}),
             "voting weights": lambda: VotingParameters(
-                estimators=(ridge,), weights=(1.0, 2.0)
+                estimators=ridge, weights={"ridge": 1.0, "other": 2.0}
             ),
         }
         for name, build in cases.items():

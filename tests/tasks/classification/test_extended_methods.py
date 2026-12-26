@@ -21,12 +21,9 @@ from classreg.tasks.classification import (
     ClassificationProcessor,
     ClassScoreKind,
     ComplementNaiveBayesParameters,
-    DecisionTreeParameters,
     ExtraTreeParameters,
     GaussianProcessKernel,
     GaussianProcessParameters,
-    KNearestNeighborsParameters,
-    LogisticRegressionParameters,
     MarginClassificationProcessor,
     MetricValues,
     MultinomialNaiveBayesParameters,
@@ -40,7 +37,6 @@ from classreg.tasks.classification import (
     RidgeClassifierParameters,
     StackingParameters,
     StratifiedKFoldSplitter,
-    SVCParameters,
     VotingParameters,
 )
 from classreg.tasks.classification.types import LabelArray
@@ -57,9 +53,19 @@ ONE_VS_REST_PARAMETERS: tuple[ClassificationParameters, ...] = (
     RadiusNeighborsParameters(radius=1.0),
     BaggingParameters(),
     BaggingParameters(estimator=ClassificationMethodConfig(ClassificationMethod.SVC)),
-    StackingParameters(estimators=(DecisionTreeParameters(), SVCParameters())),
+    StackingParameters(
+        estimators={
+            "tree": ClassificationMethodConfig(ClassificationMethod.DECISION_TREE),
+            "svc": ClassificationMethodConfig(ClassificationMethod.SVC),
+        }
+    ),
     VotingParameters(
-        estimators=(LogisticRegressionParameters(), DecisionTreeParameters())
+        estimators={
+            "logistic": ClassificationMethodConfig(
+                ClassificationMethod.LOGISTIC_REGRESSION
+            ),
+            "tree": ClassificationMethodConfig(ClassificationMethod.DECISION_TREE),
+        }
     ),
 )
 MARGIN_PARAMETERS: tuple[ClassificationParameters, ...] = (
@@ -209,7 +215,14 @@ class TestExtendedMethods(unittest.TestCase):
             BaggingParameters(
                 estimator=ClassificationMethodConfig(ClassificationMethod.SVC)
             ),
-            StackingParameters(estimators=(SVCParameters(), PerceptronParameters())),
+            StackingParameters(
+                estimators={
+                    "svc": ClassificationMethodConfig(ClassificationMethod.SVC),
+                    "perceptron": ClassificationMethodConfig(
+                        ClassificationMethod.PERCEPTRON
+                    ),
+                }
+            ),
         )
         for parameters in candidates:
             with self.subTest(parameters=type(parameters).__name__):
@@ -229,7 +242,12 @@ class TestExtendedMethods(unittest.TestCase):
         )
         report = evaluator.evaluate(
             StackingParameters(
-                estimators=(KNearestNeighborsParameters(), SVCParameters())
+                estimators={
+                    "neighbors": ClassificationMethodConfig(
+                        ClassificationMethod.K_NEAREST_NEIGHBORS
+                    ),
+                    "svc": ClassificationMethodConfig(ClassificationMethod.SVC),
+                }
             ),
             cancer.data,
             cancer.target,
@@ -312,10 +330,12 @@ class TestExtendedForwarding(unittest.TestCase):
         self.assertIsInstance(estimator.estimator, Pipeline)
 
     def test_stacking_and_voting_name_estimators_uniquely(self) -> None:
-        duplicates: tuple[ClassificationParameters, ...] = (
-            DecisionTreeParameters(),
-            DecisionTreeParameters(max_depth=2),
-        )
+        duplicates: dict[str, ClassificationMethodConfig] = {
+            "deep": ClassificationMethodConfig(ClassificationMethod.DECISION_TREE),
+            "shallow": ClassificationMethodConfig(
+                ClassificationMethod.DECISION_TREE, {"max_depth": 2}
+            ),
+        }
         stacking: object = final_estimator(
             StackingParameters(
                 estimators=duplicates, n_splits=3, is_feature_passthrough=True
@@ -324,13 +344,13 @@ class TestExtendedForwarding(unittest.TestCase):
         assert isinstance(stacking, StackingClassifier)
         self.assertEqual(
             [name for name, _ in stacking.estimators],
-            ["DecisionTree_0", "DecisionTree_1"],
+            ["deep", "shallow"],
         )
         self.assertEqual(stacking.cv, 3)
         self.assertTrue(stacking.passthrough)
         voting: object = final_estimator(
             VotingParameters(
-                estimators=duplicates, weights=(1.0, 2.0)
+                estimators=duplicates, weights={"deep": 1.0, "shallow": 2.0}
             ).build_processor()
         )
         assert isinstance(voting, VotingClassifier)
@@ -340,7 +360,9 @@ class TestExtendedForwarding(unittest.TestCase):
 
 class TestExtendedValidation(unittest.TestCase):
     def test_invalid_values_are_rejected(self) -> None:
-        tree: DecisionTreeParameters = DecisionTreeParameters()
+        tree: dict[str, ClassificationMethodConfig] = {
+            "tree": ClassificationMethodConfig(ClassificationMethod.DECISION_TREE)
+        }
         cases: dict[str, Callable[[], object]] = {
             "bernoulli alpha": lambda: BernoulliNaiveBayesParameters(alpha=0.0),
             "bernoulli nan": lambda: BernoulliNaiveBayesParameters(
@@ -368,23 +390,31 @@ class TestExtendedValidation(unittest.TestCase):
             "bagging count": lambda: BaggingParameters(n_estimators=0),
             "bagging samples": lambda: BaggingParameters(max_samples=0.0),
             "bagging features": lambda: BaggingParameters(max_features=1.5),
-            "stacking empty": lambda: StackingParameters(estimators=()),
-            "stacking folds": lambda: StackingParameters(
-                estimators=(tree,), n_splits=1
-            ),
+            "stacking empty": lambda: StackingParameters(estimators={}),
+            "stacking folds": lambda: StackingParameters(estimators=tree, n_splits=1),
             "stacking margin final": lambda: StackingParameters(
-                estimators=(tree,), final_estimator=SVCParameters()
+                estimators=tree,
+                final_estimator=ClassificationMethodConfig(ClassificationMethod.SVC),
             ),
-            "voting empty": lambda: VotingParameters(estimators=()),
-            "voting margin": lambda: VotingParameters(estimators=(SVCParameters(),)),
+            "stacking dunder name": lambda: StackingParameters(
+                estimators={
+                    "a__b": ClassificationMethodConfig(
+                        ClassificationMethod.DECISION_TREE
+                    )
+                }
+            ),
+            "voting empty": lambda: VotingParameters(estimators={}),
+            "voting margin": lambda: VotingParameters(
+                estimators={"svc": ClassificationMethodConfig(ClassificationMethod.SVC)}
+            ),
             "voting weight count": lambda: VotingParameters(
-                estimators=(tree,), weights=(1.0, 2.0)
+                estimators=tree, weights={"tree": 1.0, "other": 2.0}
             ),
             "voting negative weight": lambda: VotingParameters(
-                estimators=(tree,), weights=(-1.0,)
+                estimators=tree, weights={"tree": -1.0}
             ),
             "voting zero weights": lambda: VotingParameters(
-                estimators=(tree,), weights=(0.0,)
+                estimators=tree, weights={"tree": 0.0}
             ),
         }
         for name, build in cases.items():

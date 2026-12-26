@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import override
 
 from data_scaler import FeatureScaling
@@ -6,11 +6,10 @@ from sklearn.ensemble import StackingClassifier
 
 from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
+from ....method_config import ClassificationMethodConfig
 from ....metrics import ClassScoreKind
 from ....parameter import ClassificationParameters
-from ....processor import ClassificationProcessor
 from ....processors import ProbabilisticClassificationProcessor
-from ...linear.logistic_regression import LogisticRegressionParameters
 
 
 @dataclass(frozen=True)
@@ -25,9 +24,9 @@ class StackingParameters(
 
     Attributes
     ----------
-    estimators : tuple[ClassificationParameters, ...]
-        The base methods, each with its own feature scaling.
-    final_estimator : ClassificationParameters
+    estimators : dict[str, ClassificationMethodConfig]
+        The base methods by name, each with its own feature scaling.
+    final_estimator : ClassificationMethodConfig
         The method trained on out-of-fold predictions of the base methods.
     n_splits : int
         Stratified folds used to produce the out-of-fold predictions.
@@ -37,8 +36,12 @@ class StackingParameters(
         Number of parallel jobs.
     """
 
-    estimators: tuple[ClassificationParameters, ...]
-    final_estimator: ClassificationParameters = LogisticRegressionParameters()
+    estimators: dict[str, ClassificationMethodConfig]
+    final_estimator: ClassificationMethodConfig = field(
+        default_factory=lambda: ClassificationMethodConfig(
+            ClassificationMethod.LOGISTIC_REGRESSION
+        )
+    )
     n_splits: int = 5
     is_feature_passthrough: bool = False
     n_jobs: int | None = None
@@ -53,6 +56,11 @@ class StackingParameters(
         )
         if not self.estimators:
             raise ValueError("estimators must not be empty")
+        for name in self.estimators:
+            if not name or "__" in name:
+                raise ValueError(
+                    f"estimator name {name!r} must be non-empty and contain no '__'"
+                )
         if self.n_splits < 2:
             raise ValueError("n_splits must be at least 2")
         if (
@@ -84,10 +92,7 @@ class StackingParameters(
         )
 
     def _build_named_estimators(self) -> list[tuple[str, object]]:
-        named_estimators: list[tuple[str, object]] = []
-        for index, parameters in enumerate(self.estimators):
-            processor: ClassificationProcessor = parameters.build_processor()
-            named_estimators.append(
-                (f"{processor.method.value}_{index}", processor.underlying_estimator)
-            )
-        return named_estimators
+        return [
+            (name, config.build_processor().underlying_estimator)
+            for name, config in self.estimators.items()
+        ]

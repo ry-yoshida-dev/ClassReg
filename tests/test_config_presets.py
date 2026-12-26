@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 from importlib.resources import files
 from importlib.resources.abc import Traversable
+from typing import cast
 
 from dataclass_initializer import DataclassInitializer
 from dictconfig_handler import DictConfigHandler
@@ -18,11 +19,9 @@ from classreg.tasks.regression import (
     OrthogonalMatchingPursuitParameters,
     RegressionMethod,
     RegressionMethodConfig,
-    RegressionParameters,
 )
 
 _CONFIG: Traversable = files("classreg") / "config"
-_UNCONFIGURABLE = {"Stacking", "Voting"}
 
 
 def _handler(preset: Traversable) -> DictConfigHandler:
@@ -43,12 +42,24 @@ def _presets(task: str) -> dict[str, Traversable]:
     return presets
 
 
+def _required_parameters(
+    parameters: dict[str, object | None],
+) -> dict[str, object | None]:
+    """Keep only ``estimators``, the one field without a default, at each method's defaults."""
+    estimators = parameters.get("estimators")
+    if not isinstance(estimators, dict):
+        return {}
+    required: dict[str, object | None] = {}
+    for name, estimator in cast(dict[str, object], estimators).items():
+        assert isinstance(estimator, dict)
+        required[name] = {"method": cast(dict[str, object], estimator)["method"]}
+    return {"estimators": required}
+
+
 class TestClassificationPresets(unittest.TestCase):
     def test_every_method_has_a_preset_of_its_defaults(self) -> None:
         presets = _presets("classification")
         for method in ClassificationMethod:
-            if method.value in _UNCONFIGURABLE:
-                continue
             with self.subTest(method=method.value):
                 name = ClassificationParameters.type_of(method).__name__
                 config = _handler(presets[_snake(method.name)]).build_dataclass(
@@ -57,8 +68,10 @@ class TestClassificationPresets(unittest.TestCase):
                 self.assertIs(config.method, method)
                 self.assertEqual(type(config.build_parameters()).__name__, name)
                 self.assertEqual(
-                    config.build_parameters(),
-                    ClassificationParameters.type_of(method)(),
+                    config,
+                    ClassificationMethodConfig(
+                        method, _required_parameters(config.parameters)
+                    ),
                 )
 
     def test_every_preset_builds_a_processor(self) -> None:
@@ -74,16 +87,16 @@ class TestRegressionPresets(unittest.TestCase):
     def test_every_method_has_a_preset_of_its_defaults(self) -> None:
         presets = _presets("regression")
         for method in RegressionMethod:
-            if method.value in _UNCONFIGURABLE:
-                continue
             with self.subTest(method=method.value):
                 config = _handler(presets[_snake(method.name)]).build_dataclass(
                     RegressionMethodConfig, "model"
                 )
                 self.assertIs(config.method, method)
                 self.assertEqual(
-                    config.build_parameters(),
-                    RegressionParameters.type_of(method)(),
+                    config,
+                    RegressionMethodConfig(
+                        method, _required_parameters(config.parameters)
+                    ),
                 )
 
     def test_every_preset_builds_a_processor(self) -> None:

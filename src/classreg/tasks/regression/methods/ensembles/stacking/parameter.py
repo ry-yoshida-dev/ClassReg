@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import override
 
 from data_scaler import FeatureScaling
@@ -6,9 +6,9 @@ from sklearn.ensemble import StackingRegressor
 
 from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
+from ....method_config import RegressionMethodConfig
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
-from ...linear.ridge import RidgeParameters
 
 
 @dataclass(frozen=True)
@@ -21,9 +21,9 @@ class StackingParameters(RegressionParameters, method=RegressionMethod.STACKING)
 
     Attributes
     ----------
-    estimators : tuple[RegressionParameters, ...]
-        The base methods, each with its own feature scaling.
-    final_estimator : RegressionParameters
+    estimators : dict[str, RegressionMethodConfig]
+        The base methods by name, each with its own feature scaling.
+    final_estimator : RegressionMethodConfig
         The method trained on out-of-fold predictions of the base methods.
     n_splits : int
         Folds used to produce the out-of-fold predictions.
@@ -33,8 +33,10 @@ class StackingParameters(RegressionParameters, method=RegressionMethod.STACKING)
         Number of parallel jobs.
     """
 
-    estimators: tuple[RegressionParameters, ...]
-    final_estimator: RegressionParameters = RidgeParameters()
+    estimators: dict[str, RegressionMethodConfig]
+    final_estimator: RegressionMethodConfig = field(
+        default_factory=lambda: RegressionMethodConfig(RegressionMethod.RIDGE)
+    )
     n_splits: int = 5
     is_feature_passthrough: bool = False
     n_jobs: int | None = None
@@ -49,6 +51,11 @@ class StackingParameters(RegressionParameters, method=RegressionMethod.STACKING)
         )
         if not self.estimators:
             raise ValueError("estimators must not be empty")
+        for name in self.estimators:
+            if not name or "__" in name:
+                raise ValueError(
+                    f"estimator name {name!r} must be non-empty and contain no '__'"
+                )
         if self.n_splits < 2:
             raise ValueError("n_splits must be at least 2")
 
@@ -75,10 +82,7 @@ class StackingParameters(RegressionParameters, method=RegressionMethod.STACKING)
         )
 
     def _build_named_estimators(self) -> list[tuple[str, object]]:
-        named_estimators: list[tuple[str, object]] = []
-        for index, parameters in enumerate(self.estimators):
-            processor: RegressionProcessor = parameters.build_processor()
-            named_estimators.append(
-                (f"{processor.method.value}_{index}", processor.estimator)
-            )
-        return named_estimators
+        return [
+            (name, config.build_processor().estimator)
+            for name, config in self.estimators.items()
+        ]

@@ -1,0 +1,43 @@
+# estimators has no default: these named methods are an example, each at its defaults.
+method: Stacking
+parameters:
+  estimators:
+    random_forest:
+      method: RandomForest
+      parameters:
+        n_estimators: 100
+        criterion: squared_error
+        max_depth: null
+        min_samples_split: 2
+        min_samples_leaf: 1
+        max_features: null
+        is_bootstrapped: true
+        n_jobs: null
+        monotonic_features:
+          increasing: []
+          decreasing: []
+        random_state: 114514
+    svr:
+      method: SVR
+      parameters:
+        C: 1.0
+        epsilon: 0.1
+        kernel: rbf
+        degree: 3
+        gamma: scale
+        coef0: 0.0
+        tol: 0.001
+        max_iter: null
+        scaling: standard
+  final_estimator:
+    method: Ridge
+    parameters:
+      alpha: 1.0
+      is_intercept_fitted: true
+      max_iter: null
+      tol: 0.0001
+      scaling: standard
+      random_state: 114514
+  n_splits: 5
+  is_feature_passthrough: false
+  n_jobs: null

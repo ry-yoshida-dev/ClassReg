@@ -6,6 +6,7 @@ from sklearn.ensemble import VotingRegressor
 
 from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
+from ....method_config import RegressionMethodConfig
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
 
@@ -19,16 +20,16 @@ class VotingParameters(RegressionParameters, method=RegressionMethod.VOTING):
 
     Attributes
     ----------
-    estimators : tuple[RegressionParameters, ...]
-        The methods that vote, each with its own feature scaling.
-    weights : tuple[float, ...] | None
-        Weight of each method; equal weights when None.
+    estimators : dict[str, RegressionMethodConfig]
+        The methods that vote by name, each with its own feature scaling.
+    weights : dict[str, float] | None
+        Weight of each method by name; equal weights when None.
     n_jobs : int | None
         Number of parallel jobs.
     """
 
-    estimators: tuple[RegressionParameters, ...]
-    weights: tuple[float, ...] | None = None
+    estimators: dict[str, RegressionMethodConfig]
+    weights: dict[str, float] | None = None
     n_jobs: int | None = None
 
     def __post_init__(self) -> None:
@@ -40,14 +41,19 @@ class VotingParameters(RegressionParameters, method=RegressionMethod.VOTING):
         )
         if not self.estimators:
             raise ValueError("estimators must not be empty")
+        for name in self.estimators:
+            if not name or "__" in name:
+                raise ValueError(
+                    f"estimator name {name!r} must be non-empty and contain no '__'"
+                )
         if self.weights is not None:
-            if len(self.weights) != len(self.estimators):
-                raise ValueError("weights must have one value per estimator")
-            for weight in self.weights:
+            if self.weights.keys() != self.estimators.keys():
+                raise ValueError("weights must have one value per estimator name")
+            for weight in self.weights.values():
                 ParameterValidator.require_not_nan(weight=weight)
                 if weight < 0:
                     raise ValueError("weights must be non-negative")
-            if not any(self.weights):
+            if not any(self.weights.values()):
                 raise ValueError("weights must not all be 0")
 
     @override
@@ -62,7 +68,9 @@ class VotingParameters(RegressionParameters, method=RegressionMethod.VOTING):
         """
         estimator: VotingRegressor = VotingRegressor(
             estimators=self._build_named_estimators(),
-            weights=None if self.weights is None else list(self.weights),
+            weights=None
+            if self.weights is None
+            else [self.weights[name] for name in self.estimators],
             n_jobs=self.n_jobs,
         )
         return RegressionProcessor(
@@ -71,10 +79,7 @@ class VotingParameters(RegressionParameters, method=RegressionMethod.VOTING):
         )
 
     def _build_named_estimators(self) -> list[tuple[str, object]]:
-        named_estimators: list[tuple[str, object]] = []
-        for index, parameters in enumerate(self.estimators):
-            processor: RegressionProcessor = parameters.build_processor()
-            named_estimators.append(
-                (f"{processor.method.value}_{index}", processor.estimator)
-            )
-        return named_estimators
+        return [
+            (name, config.build_processor().estimator)
+            for name, config in self.estimators.items()
+        ]

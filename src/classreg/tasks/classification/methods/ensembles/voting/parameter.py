@@ -6,9 +6,9 @@ from sklearn.ensemble import VotingClassifier
 
 from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
+from ....method_config import ClassificationMethodConfig
 from ....metrics import ClassScoreKind
 from ....parameter import ClassificationParameters
-from ....processor import ClassificationProcessor
 from ....processors import ProbabilisticClassificationProcessor
 
 
@@ -22,16 +22,16 @@ class VotingParameters(ClassificationParameters, method=ClassificationMethod.VOT
 
     Attributes
     ----------
-    estimators : tuple[ClassificationParameters, ...]
-        The methods that vote, each with its own feature scaling.
-    weights : tuple[float, ...] | None
-        Weight of each method; equal weights when None.
+    estimators : dict[str, ClassificationMethodConfig]
+        The methods that vote by name, each with its own feature scaling.
+    weights : dict[str, float] | None
+        Weight of each method by name; equal weights when None.
     n_jobs : int | None
         Number of parallel jobs.
     """
 
-    estimators: tuple[ClassificationParameters, ...]
-    weights: tuple[float, ...] | None = None
+    estimators: dict[str, ClassificationMethodConfig]
+    weights: dict[str, float] | None = None
     n_jobs: int | None = None
 
     def __post_init__(self) -> None:
@@ -43,22 +43,24 @@ class VotingParameters(ClassificationParameters, method=ClassificationMethod.VOT
         )
         if not self.estimators:
             raise ValueError("estimators must not be empty")
+        for name in self.estimators:
+            if not name or "__" in name:
+                raise ValueError(
+                    f"estimator name {name!r} must be non-empty and contain no '__'"
+                )
         if self.weights is not None:
-            if len(self.weights) != len(self.estimators):
-                raise ValueError("weights must have one value per estimator")
-            for weight in self.weights:
+            if self.weights.keys() != self.estimators.keys():
+                raise ValueError("weights must have one value per estimator name")
+            for weight in self.weights.values():
                 ParameterValidator.require_not_nan(weight=weight)
                 if weight < 0:
                     raise ValueError("weights must be non-negative")
-            if not any(self.weights):
+            if not any(self.weights.values()):
                 raise ValueError("weights must not all be 0")
-        for parameters in self.estimators:
-            if (
-                parameters.build_processor().score_kind
-                is not ClassScoreKind.PROBABILITY
-            ):
+        for name, config in self.estimators.items():
+            if config.build_processor().score_kind is not ClassScoreKind.PROBABILITY:
                 raise ValueError(
-                    f"{type(parameters).__name__} produces no class probabilities"
+                    f"estimator {name!r} ({config.method.value}) produces no class probabilities"
                 )
 
     @override
@@ -74,7 +76,9 @@ class VotingParameters(ClassificationParameters, method=ClassificationMethod.VOT
         estimator: VotingClassifier = VotingClassifier(
             estimators=self._build_named_estimators(),
             voting="soft",
-            weights=None if self.weights is None else list(self.weights),
+            weights=None
+            if self.weights is None
+            else [self.weights[name] for name in self.estimators],
             n_jobs=self.n_jobs,
         )
         return ProbabilisticClassificationProcessor(
@@ -83,10 +87,7 @@ class VotingParameters(ClassificationParameters, method=ClassificationMethod.VOT
         )
 
     def _build_named_estimators(self) -> list[tuple[str, object]]:
-        named_estimators: list[tuple[str, object]] = []
-        for index, parameters in enumerate(self.estimators):
-            processor: ClassificationProcessor = parameters.build_processor()
-            named_estimators.append(
-                (f"{processor.method.value}_{index}", processor.underlying_estimator)
-            )
-        return named_estimators
+        return [
+            (name, config.build_processor().underlying_estimator)
+            for name, config in self.estimators.items()
+        ]

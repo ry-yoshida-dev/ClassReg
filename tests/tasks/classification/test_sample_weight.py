@@ -9,6 +9,8 @@ from numpy.typing import NDArray
 from classreg.tasks.classification import (
     ClassificationDataset,
     ClassificationEvaluator,
+    ClassificationMethod,
+    ClassificationMethodConfig,
     ClassificationMetric,
     ClassScoreKind,
     ClassScores,
@@ -218,7 +220,14 @@ class TestProcessor(unittest.TestCase):
         for parameters in (
             *ALL_PARAMETERS,
             VotingParameters(
-                estimators=(LogisticRegressionParameters(), RandomForestParameters())
+                estimators={
+                    "logistic": ClassificationMethodConfig(
+                        ClassificationMethod.LOGISTIC_REGRESSION
+                    ),
+                    "forest": ClassificationMethodConfig(
+                        ClassificationMethod.RANDOM_FOREST
+                    ),
+                }
             ),
         ):
             with self.subTest(parameters=type(parameters).__name__):
@@ -233,7 +242,14 @@ class TestProcessor(unittest.TestCase):
         for parameters in (
             KNearestNeighborsParameters(),
             VotingParameters(
-                estimators=(LogisticRegressionParameters(), RandomForestParameters())
+                estimators={
+                    "logistic": ClassificationMethodConfig(
+                        ClassificationMethod.LOGISTIC_REGRESSION
+                    ),
+                    "forest": ClassificationMethodConfig(
+                        ClassificationMethod.RANDOM_FOREST
+                    ),
+                }
             ),
         ):
             with self.subTest(parameters=type(parameters).__name__):

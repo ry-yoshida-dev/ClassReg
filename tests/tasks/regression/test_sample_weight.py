@@ -17,6 +17,8 @@ from classreg.tasks.regression import (
     PredefinedSplitter,
     RegressionDataset,
     RegressionEvaluator,
+    RegressionMethod,
+    RegressionMethodConfig,
     RegressionMetric,
     RegressionProcessor,
     RidgeParameters,
@@ -132,7 +134,10 @@ class TestProcessor(unittest.TestCase):
 
     def test_ensembles_of_pipelines_are_unsupported(self) -> None:
         processor: RegressionProcessor = StackingParameters(
-            estimators=(RidgeParameters(), LinearRegressionParameters())
+            estimators={
+                "ridge": RegressionMethodConfig(RegressionMethod.RIDGE),
+                "linear": RegressionMethodConfig(RegressionMethod.LINEAR_REGRESSION),
+            }
         ).build_processor()
         self.assertFalse(processor.is_sample_weight_supported)
 
