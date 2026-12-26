@@ -3,22 +3,16 @@ from __future__ import annotations
 import math
 import unittest
 
-import numpy as np
-
 from classreg.tasks.regression import (
     DecisionTreeParameters,
     ElasticNetParameters,
-    GroupKFoldSplitter,
     HistGradientBoostingParameters,
-    HoldoutSplitter,
-    KFoldSplitter,
     KNearestNeighborsParameters,
     LassoParameters,
     LinearRegressionParameters,
     RandomForestParameters,
     RidgeParameters,
     SVRParameters,
-    TimeSeriesSplitter,
 )
 
 
@@ -56,22 +50,6 @@ class TestParameterValidator(unittest.TestCase):
     def test_none_is_accepted_for_optional_integers(self) -> None:
         self.assertIsNone(RandomForestParameters(max_depth=None).max_depth)
         self.assertIsNone(LinearRegressionParameters(n_jobs=None).n_jobs)
-
-    def test_splitters_validate_integers(self) -> None:
-        with self.assertRaises(TypeError):
-            _ = HoldoutSplitter(random_state=True)
-        with self.assertRaises(TypeError):
-            _ = KFoldSplitter(n_splits=True)
-        with self.assertRaises(TypeError):
-            _ = TimeSeriesSplitter(gap=True)
-        with self.assertRaises(TypeError):
-            _ = GroupKFoldSplitter(n_splits=True)
-
-    def test_float_groups_are_rejected(self) -> None:
-        with self.assertRaises(TypeError):
-            _ = GroupKFoldSplitter(n_splits=2).split(
-                np.zeros((2, 1)), groups=np.array([0.5, 1.5])
-            )
 
 
 if __name__ == "__main__":

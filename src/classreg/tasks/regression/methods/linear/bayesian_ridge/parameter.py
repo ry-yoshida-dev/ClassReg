@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.linear_model import BayesianRidge
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -53,7 +53,7 @@ class BayesianRidgeParameters(
         ParameterValidator.require_integers(
             max_iter=self.max_iter,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             tol=self.tol,
             alpha_1=self.alpha_1,
             alpha_2=self.alpha_2,

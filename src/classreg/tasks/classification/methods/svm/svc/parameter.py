@@ -2,10 +2,10 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.svm import SVC
 
 from ......hyperparameters import SVMGamma, SVMKernel
-from ......hyperparameters.validator import ParameterValidator
 from ....class_weighting import ClassWeighting
 from ....method import ClassificationMethod
 from ....parameter import ClassificationParameters
@@ -60,7 +60,7 @@ class SVCParameters(ClassificationParameters, method=ClassificationMethod.SVC):
             degree=self.degree,
             max_iter=self.max_iter,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             C=self.C,
             coef0=self.coef0,
             tol=self.tol,
@@ -70,7 +70,7 @@ class SVCParameters(ClassificationParameters, method=ClassificationMethod.SVC):
         if self.degree < 0:
             raise ValueError("degree must be non-negative")
         if not isinstance(self.gamma, SVMGamma):
-            ParameterValidator.require_not_nan(gamma=self.gamma)
+            ParameterValidator.require_real_numbers(gamma=self.gamma)
             if self.gamma <= 0:
                 raise ValueError("gamma must be greater than 0 when numeric")
         if self.tol <= 0:

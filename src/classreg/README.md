@@ -17,4 +17,4 @@ Shared foundation for supervised learning. Layers depend only on those listed be
 | [evaluation/](./evaluation/README.md) | Cross-validated evaluation, permutation importance, reports, and model comparison. |
 | [explanation/](./explanation/README.md) | SHAP values of a fitted model's outputs. |
 | [tasks/](./tasks/README.md) | Classification and regression methods, metrics, and evaluators. |
-| [config/](./config/README.md) | YAML presets of every method, mirroring the method folders of each task. |
+| [config/](./config/README.md) | YAML presets of every method and evaluator, mirroring the code of each task. |

@@ -10,6 +10,7 @@ from dictconfig_handler import DictConfigHandler
 from omegaconf import DictConfig, OmegaConf
 
 from classreg.tasks.classification import (
+    ClassificationEvaluator,
     ClassificationMethod,
     ClassificationMethodConfig,
     ClassificationParameters,
@@ -17,6 +18,7 @@ from classreg.tasks.classification import (
 )
 from classreg.tasks.regression import (
     OrthogonalMatchingPursuitParameters,
+    RegressionEvaluator,
     RegressionMethod,
     RegressionMethodConfig,
 )
@@ -32,7 +34,7 @@ def _handler(preset: Traversable) -> DictConfigHandler:
 
 def _presets(task: str) -> dict[str, Traversable]:
     presets: dict[str, Traversable] = {}
-    pending: list[Traversable] = [_CONFIG / task]
+    pending: list[Traversable] = [_CONFIG / task / "methods"]
     while pending:
         for entry in pending.pop().iterdir():
             if entry.is_dir():
@@ -123,6 +125,20 @@ class TestRegressionPresets(unittest.TestCase):
             by_residual.build_parameters(),
             OrthogonalMatchingPursuitParameters(tol=0.001),
         )
+
+
+class TestEvaluatorPresets(unittest.TestCase):
+    def test_classification_preset_equals_the_defaults(self) -> None:
+        evaluator = _handler(
+            _CONFIG / "classification" / "evaluator.yaml"
+        ).build_dataclass(ClassificationEvaluator, "model")
+        self.assertEqual(evaluator, ClassificationEvaluator())
+
+    def test_regression_preset_equals_the_defaults(self) -> None:
+        evaluator = _handler(_CONFIG / "regression" / "evaluator.yaml").build_dataclass(
+            RegressionEvaluator, "model"
+        )
+        self.assertEqual(evaluator, RegressionEvaluator())
 
 
 class TestMethodConfig(unittest.TestCase):

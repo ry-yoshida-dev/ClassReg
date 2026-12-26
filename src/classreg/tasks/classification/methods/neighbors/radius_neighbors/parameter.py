@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.neighbors import RadiusNeighborsClassifier
 
 from ......hyperparameters import (
@@ -9,7 +10,6 @@ from ......hyperparameters import (
     KNearestNeighborsMetric,
     KNearestNeighborsWeighting,
 )
-from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
 from ....parameter import ClassificationParameters
 from ....processors import (
@@ -68,7 +68,7 @@ class RadiusNeighborsParameters(
             leaf_size=self.leaf_size,
             n_jobs=self.n_jobs,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             radius=self.radius,
         )
         if self.radius <= 0:

@@ -10,13 +10,14 @@ from sklearn.exceptions import NotFittedError
 from classreg.tasks.regression import (
     EvaluationReport,
     FeatureImportance,
-    LeaveOneOutSplitter,
     LinearRegressionParameters,
     MetricValues,
     PermutationImportance,
     RegressionEvaluator,
     RegressionMetric,
     RegressionProcessor,
+    SplitterConfig,
+    SplitterMethod,
 )
 from tests.tasks.regression.helpers import linear_data
 
@@ -131,7 +132,9 @@ class TestPermutationImportanceInEvaluation(unittest.TestCase):
     def test_metric_undefined_in_every_fold_raises(self) -> None:
         X, y = linear_data(num_samples=10)
         with self.assertRaises(ValueError):
-            _ = RegressionEvaluator(splitter=LeaveOneOutSplitter()).evaluate(
+            _ = RegressionEvaluator(
+                splitter=SplitterConfig(SplitterMethod.LEAVE_ONE_OUT)
+            ).evaluate(
                 LinearRegressionParameters(),
                 X,
                 y,

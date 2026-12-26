@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.linear_model import OrthogonalMatchingPursuit
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -47,7 +47,7 @@ class OrthogonalMatchingPursuitParameters(
         if self.n_nonzero_coefs is not None and self.n_nonzero_coefs <= 0:
             raise ValueError("n_nonzero_coefs must be greater than 0 when set")
         if self.tol is not None:
-            ParameterValidator.require_not_nan(tol=self.tol)
+            ParameterValidator.require_real_numbers(tol=self.tol)
             if self.tol <= 0:
                 raise ValueError("tol must be greater than 0 when set")
         if self.n_nonzero_coefs is not None and self.tol is not None:

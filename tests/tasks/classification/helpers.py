@@ -4,9 +4,21 @@ import numpy as np
 from array_type import FloatArray, NumericArray
 from numpy.typing import NDArray
 
-from classreg.tasks.classification import ClassScoreKind, ClassScores, DataSplit
-from classreg.tasks.classification.types import LabelArray
-from tests.tasks.classification.fixed_splitter import FixedSplitter
+from classreg.tasks.classification import (
+    ClassScoreKind,
+    ClassScores,
+    SplitterConfig,
+    SplitterMethod,
+)
+from classreg.tasks.classification.types import GroupArray, LabelArray
+
+TRAINING_GROUP: int = -1
+"""The group of samples that always train in the folds of ``single_class_test_folds``."""
+
+PREDEFINED_FOLDS: SplitterConfig = SplitterConfig(
+    SplitterMethod.PREDEFINED, {"training_group": TRAINING_GROUP}
+)
+"""Splitter that tests each group named by ``groups`` in turn."""
 
 
 def separable_blobs(
@@ -48,17 +60,18 @@ def probability_scores(classes: LabelArray, values: list[list[float]]) -> ClassS
     return ClassScores(classes, array, ClassScoreKind.PROBABILITY)
 
 
-def single_class_test_folds() -> tuple[NumericArray, NDArray[np.int64], FixedSplitter]:
-    """Return data and splits whose first test fold contains a single class."""
+def single_class_test_folds() -> tuple[NumericArray, NDArray[np.int64], GroupArray]:
+    """
+    Return data and test folds whose first test fold contains a single class.
+
+    The folds are meant for ``PREDEFINED_FOLDS``: the first 20 samples always
+    train, and the remaining samples form two test folds of 10.
+    """
     features: NumericArray = np.arange(40.0).reshape(-1, 1)
     labels: NDArray[np.int64] = np.array(
         [0, 1] * 10 + [0] * 10 + [0, 1] * 5, dtype=np.int64
     )
-    train_indices: NDArray[np.intp] = np.arange(20, dtype=np.intp)
-    splitter: FixedSplitter = FixedSplitter(
-        splits=(
-            DataSplit(train_indices, np.arange(20, 30, dtype=np.intp)),
-            DataSplit(train_indices, np.arange(30, 40, dtype=np.intp)),
-        )
+    test_folds: GroupArray = np.repeat(
+        np.array([TRAINING_GROUP, 0, 1], dtype=np.int64), [20, 10, 10]
     )
-    return features, labels, splitter
+    return features, labels, test_folds

@@ -2,9 +2,9 @@ from dataclasses import dataclass, field
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.ensemble import StackingClassifier
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
 from ....method_config import ClassificationMethodConfig
 from ....metrics import ClassScoreKind

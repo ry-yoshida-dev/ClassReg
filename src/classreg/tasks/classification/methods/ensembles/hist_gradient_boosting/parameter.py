@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.ensemble import HistGradientBoostingClassifier
 
 from ......hyperparameters.monotonicity import MonotonicFeatures
 from ......hyperparameters.random_state import DEFAULT_RANDOM_STATE
-from ......hyperparameters.validator import ParameterValidator
 from ....class_weighting import ClassWeighting
 from ....method import ClassificationMethod
 from ....parameter import ClassificationParameters
@@ -85,7 +85,7 @@ class HistGradientBoostingParameters(
             n_iter_no_change=self.n_iter_no_change,
             random_state=self.random_state,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             learning_rate=self.learning_rate,
             l2_regularization=self.l2_regularization,
             tol=self.tol,

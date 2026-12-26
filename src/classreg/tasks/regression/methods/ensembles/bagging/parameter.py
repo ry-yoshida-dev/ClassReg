@@ -2,10 +2,10 @@ from dataclasses import dataclass, field
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.ensemble import BaggingRegressor
 
 from ......hyperparameters.random_state import DEFAULT_RANDOM_STATE
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....method_config import RegressionMethodConfig
 from ....parameter import RegressionParameters

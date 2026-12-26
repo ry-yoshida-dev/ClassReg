@@ -12,7 +12,6 @@ from classreg.tasks.regression import (
     DecisionTreeParameters,
     EvaluationPartition,
     EvaluationReport,
-    GroupKFoldSplitter,
     HoldoutSplitter,
     KFoldSplitter,
     KNearestNeighborsParameters,
@@ -25,7 +24,8 @@ from classreg.tasks.regression import (
     RegressionEvaluator,
     RegressionMetric,
     RidgeParameters,
-    TimeSeriesSplitter,
+    SplitterConfig,
+    SplitterMethod,
 )
 from classreg.tasks.regression.types import TargetArray
 from tests.tasks.regression.helpers import linear_data, noise_data
@@ -61,7 +61,7 @@ class TestEvaluate(unittest.TestCase):
     def test_overfitting_shows_as_train_test_gap(self) -> None:
         X, y = noise_data()
         model: ModelEvaluation[MetricValues] = (
-            RegressionEvaluator(baseline=None)
+            RegressionEvaluator(is_baseline_evaluated=False)
             .evaluate(DecisionTreeParameters(), X, y)
             .model
         )
@@ -79,7 +79,8 @@ class TestEvaluate(unittest.TestCase):
         X_with_test_outlier: NumericArray = X.copy()
         X_with_test_outlier[test_indices[:1], 0] = 1e9
         evaluator: RegressionEvaluator = RegressionEvaluator(
-            splitter=splitter, baseline=None
+            splitter=SplitterConfig.from_splitter(splitter),
+            is_baseline_evaluated=False,
         )
         clean: EvaluationReport[MetricValues] = evaluator.evaluate(
             KNearestNeighborsParameters(), X, y
@@ -129,7 +130,7 @@ class TestEvaluate(unittest.TestCase):
     def test_no_baseline(self) -> None:
         X, y = linear_data()
         report: EvaluationReport[MetricValues] = RegressionEvaluator(
-            baseline=None
+            is_baseline_evaluated=False
         ).evaluate(RidgeParameters(), X, y)
         self.assertIsNone(report.baseline)
         with self.assertRaises(ValueError):
@@ -138,7 +139,7 @@ class TestEvaluate(unittest.TestCase):
     def test_holdout_has_unknown_variability(self) -> None:
         X, y = linear_data()
         report: EvaluationReport[MetricValues] = RegressionEvaluator(
-            splitter=HoldoutSplitter()
+            splitter=SplitterConfig(SplitterMethod.HOLDOUT)
         ).evaluate(RidgeParameters(), X, y)
         summary: MetricSummary = report.model.summarize(RegressionMetric.RMSE)
         self.assertIsNone(summary.std)
@@ -147,14 +148,14 @@ class TestEvaluate(unittest.TestCase):
     def test_group_splitter(self) -> None:
         X, y = linear_data()
         report: EvaluationReport[MetricValues] = RegressionEvaluator(
-            splitter=GroupKFoldSplitter(n_splits=3)
+            splitter=SplitterConfig(SplitterMethod.GROUP_K_FOLD, {"n_splits": 3})
         ).evaluate(RidgeParameters(), X, y, groups=np.arange(y.size) % 12)
         self.assertEqual(len(report.model.folds), 3)
 
     def test_time_series_splitter(self) -> None:
         X, y = linear_data()
         report: EvaluationReport[MetricValues] = RegressionEvaluator(
-            splitter=TimeSeriesSplitter(n_splits=3)
+            splitter=SplitterConfig(SplitterMethod.TIME_SERIES, {"n_splits": 3})
         ).evaluate(RidgeParameters(), X, y)
         self.assertEqual(len(report.model.folds), 3)
 
@@ -204,7 +205,7 @@ class TestCompare(unittest.TestCase):
     def test_candidates_share_splits(self) -> None:
         X, y = noise_data()
         evaluator: RegressionEvaluator = RegressionEvaluator(
-            splitter=KFoldSplitter(n_splits=3)
+            splitter=SplitterConfig(SplitterMethod.K_FOLD, {"n_splits": 3})
         )
         comparison: ModelComparison[MetricValues] = evaluator.compare(
             {"first": DecisionTreeParameters(), "second": DecisionTreeParameters()},

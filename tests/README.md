@@ -13,7 +13,7 @@ Unit tests for the `classreg` package, organized by task package, with tests of 
 | [`test_monotonic_features.py`](test_monotonic_features.py) | Tests for `MonotonicFeatures` validation and expansion. |
 | [`test_sample_weight_validator.py`](test_sample_weight_validator.py) | Tests for `SampleWeightValidator`. |
 | [`test_sample_weight_router.py`](test_sample_weight_router.py) | Tests for `SampleWeightRouter`. |
-| [`test_config_presets.py`](test_config_presets.py) | Tests that every YAML preset builds its method with the default parameters, and of `ClassificationMethodConfig` and `RegressionMethodConfig`. |
+| [`test_config_presets.py`](test_config_presets.py) | Tests that every YAML preset builds its method or evaluator with the default parameters, and of `ClassificationMethodConfig` and `RegressionMethodConfig`. |
 | [`tasks/`](tasks/README.md) | Tests for `classreg.tasks`. |
 | [`explanation/`](explanation/README.md) | Tests for `classreg.explanation`, skipped without `shap`. |
 

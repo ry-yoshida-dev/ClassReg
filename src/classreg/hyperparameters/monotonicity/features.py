@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..validator import ParameterValidator
+from parameter_validator import ParameterValidator
 
 
 @dataclass(frozen=True)

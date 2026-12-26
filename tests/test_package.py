@@ -45,6 +45,8 @@ class TestPackageLayout(unittest.TestCase):
             regression.RepeatedHoldoutSplitter, classreg.RepeatedHoldoutSplitter
         )
         self.assertIs(classification.LeaveOneOutSplitter, classreg.LeaveOneOutSplitter)
+        self.assertIs(classification.SplitterConfig, classreg.SplitterConfig)
+        self.assertIs(regression.SplitterMethod, classreg.SplitterMethod)
 
     def test_evaluators_share_the_base_class(self) -> None:
         self.assertIsInstance(
@@ -60,7 +62,7 @@ class TestPackageLayout(unittest.TestCase):
         y: NDArray[np.int64] = np.array([0, 1] * 20, dtype=np.int64)
         report: classification.EvaluationReport[classification.MetricValues] = (
             classification.ClassificationEvaluator(
-                splitter=classreg.HoldoutSplitter()
+                splitter=classreg.SplitterConfig(classreg.SplitterMethod.HOLDOUT)
             ).evaluate(classification.LogisticRegressionParameters(), X, y)
         )
         self.assertEqual(len(report.model.folds), 1)

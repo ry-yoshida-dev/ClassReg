@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.naive_bayes import BernoulliNB
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
 from ....parameter import ClassificationParameters
 from ....processors import (
@@ -44,13 +44,13 @@ class BernoulliNaiveBayesParameters(
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             alpha=self.alpha,
         )
         if self.alpha <= 0:
             raise ValueError("alpha must be greater than 0")
         if self.binarize_threshold is not None:
-            ParameterValidator.require_not_nan(
+            ParameterValidator.require_real_numbers(
                 binarize_threshold=self.binarize_threshold
             )
 

@@ -14,7 +14,6 @@ from classreg.tasks.regression import (
     MetricValues,
     ModelComparison,
     PermutationImportance,
-    PredefinedSplitter,
     RegressionDataset,
     RegressionEvaluator,
     RegressionMethod,
@@ -23,11 +22,16 @@ from classreg.tasks.regression import (
     RegressionProcessor,
     RidgeParameters,
     SampleWeightScope,
+    SplitterConfig,
+    SplitterMethod,
     StackingParameters,
 )
-from classreg.tasks.regression.types import TargetArray
+from classreg.tasks.regression.types import GroupArray, TargetArray
 from tests.tasks.regression.helpers import linear_data
 from tests.tasks.regression.test_processors import ALL_PARAMETERS
+
+_PREDEFINED_FOLDS: SplitterConfig = SplitterConfig(SplitterMethod.PREDEFINED)
+"""Splitter that tests each group named by ``groups`` in turn."""
 
 
 def _integer_weights(num_samples: int) -> NDArray[np.int64]:
@@ -195,22 +199,20 @@ class TestMetricValidation(unittest.TestCase):
 
 
 def _fold_without_test_weight() -> tuple[
-    NumericArray, TargetArray, FloatArray, NDArray[np.int64]
+    NumericArray, TargetArray, FloatArray, GroupArray
 ]:
-    """Return data whose first of two test folds has only zero weights, and the folds."""
+    """Return data and test folds whose first test fold has only zero weights."""
     X, y = linear_data(num_samples=20)
     weights: FloatArray = np.ones(20)
     weights[:10] = 0.0
-    folds: NDArray[np.int64] = np.repeat(np.array([0, 1], dtype=np.int64), 10)
+    folds: GroupArray = np.repeat(np.array([0, 1], dtype=np.int64), 10)
     return X, y, weights, folds
 
 
 class TestEvaluator(unittest.TestCase):
     def test_fold_without_test_weight_is_rejected_before_training(self) -> None:
         X, y, weights, folds = _fold_without_test_weight()
-        evaluator: RegressionEvaluator = RegressionEvaluator(
-            splitter=PredefinedSplitter()
-        )
+        evaluator: RegressionEvaluator = RegressionEvaluator(splitter=_PREDEFINED_FOLDS)
         with self.assertRaisesRegex(ValueError, "fold 0 cannot be measured"):
             _ = evaluator.evaluate(
                 RidgeParameters(), X, y, sample_weight=weights, groups=folds
@@ -219,8 +221,7 @@ class TestEvaluator(unittest.TestCase):
     def test_fold_without_train_weight_is_rejected_before_training(self) -> None:
         X, y, weights, folds = _fold_without_test_weight()
         evaluator: RegressionEvaluator = RegressionEvaluator(
-            splitter=PredefinedSplitter(),
-            sample_weight_scope=SampleWeightScope.TRAINING,
+            splitter=_PREDEFINED_FOLDS, sample_weight_scope=SampleWeightScope.TRAINING
         )
         with self.assertRaisesRegex(ValueError, "fold 1 cannot be trained on"):
             _ = evaluator.compare(
@@ -235,9 +236,9 @@ class TestEvaluator(unittest.TestCase):
         X, y = linear_data(num_samples=30)
         weights: FloatArray = np.ones(30)
         weights[:10] = 0.0
-        folds: NDArray[np.int64] = np.repeat(np.array([0, 1, 2], dtype=np.int64), 10)
+        folds: GroupArray = np.repeat(np.array([0, 1, 2], dtype=np.int64), 10)
         evaluator: RegressionEvaluator = RegressionEvaluator(
-            splitter=PredefinedSplitter(),
+            splitter=_PREDEFINED_FOLDS,
             sample_weight_scope=SampleWeightScope.TRAINING,
         )
         report: EvaluationReport[MetricValues] = evaluator.evaluate(

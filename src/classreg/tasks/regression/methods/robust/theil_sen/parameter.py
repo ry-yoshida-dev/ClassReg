@@ -2,10 +2,10 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.linear_model import TheilSenRegressor
 
 from ......hyperparameters.random_state import DEFAULT_RANDOM_STATE
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -59,7 +59,7 @@ class TheilSenParameters(RegressionParameters, method=RegressionMethod.THEIL_SEN
             n_jobs=self.n_jobs,
             random_state=self.random_state,
         )
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             tol=self.tol,
         )
         if self.max_subpopulation <= 0:

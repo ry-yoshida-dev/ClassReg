@@ -14,15 +14,27 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T11:09:15.096647Z"
+exclude-newer = "2026-12-19T12:20:05.952033Z"
 exclude-newer-span = "P7D"
+
+[options.exclude-newer-package]
+data-splitter = false
+dataclass-initializer = false
+data-scaler = false
+dictconfig-handler = false
+parameter-validator = false
+array-type = false
 
 [[package]]
 name = "array-type"
 version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4#9000dfb88da405c2bff976895afdfff6a76096b4" }
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "numpy" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/ArrayType/releases/download/v0.1.0/array_type-0.1.0.tar.gz", hash = "sha256:9bc450039ef8919037d5f1b4e0645434271653b32ed7a3f474f7de0b56561a71" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/ArrayType/releases/download/v0.1.0/array_type-0.1.0-py3-none-any.whl", hash = "sha256:c26839c63ac8108cb09531525bc6a685ef40fd974cc09f660a2e93e221598416" },
 ]
 
 [[package]]
@@ -103,7 +115,7 @@ wheels = [
 
 [[package]]
 name = "classreg"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
@@ -111,6 +123,7 @@ dependencies = [
     { name = "data-splitter" },
     { name = "dataclass-initializer" },
     { name = "numpy" },
+    { name = "parameter-validator" },
     { name = "scikit-learn" },
     { name = "scipy" },
 ]
@@ -131,11 +144,12 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "array-type", git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4" },
-    { name = "data-scaler", git = "https://github.com/ry-yoshida-dev/DataScaler.git?rev=13edc913fa2ea4da434455b62cf448c9af66a741" },
-    { name = "data-splitter", git = "https://github.com/ry-yoshida-dev/DataSplitter.git?rev=eb453fb4f4e6d8d440ace155409ef055074228d5" },
-    { name = "dataclass-initializer", git = "https://github.com/ry-yoshida-dev/DataclassInitializer.git?rev=2d80f056935ae545f61230bdefd7dbf47382bf65" },
+    { name = "array-type", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "data-scaler", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "data-splitter", specifier = ">=0.1.1", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "dataclass-initializer", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "numpy", specifier = ">=2.2" },
+    { name = "parameter-validator", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "scikit-learn", specifier = ">=1.8" },
     { name = "scipy", specifier = ">=1.13" },
     { name = "shap", marker = "extra == 'shap'", specifier = ">=0.54" },
@@ -145,7 +159,7 @@ provides-extras = ["shap"]
 [package.metadata.requires-dev]
 dev = [
     { name = "basedpyright" },
-    { name = "dictconfig-handler", git = "https://github.com/ry-yoshida-dev/DictConfigHandler.git?rev=96b0b584648362812e3e9eb847f93c3fbbb1a67f" },
+    { name = "dictconfig-handler", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
@@ -171,37 +185,59 @@ wheels = [
 
 [[package]]
 name = "data-scaler"
-version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/DataScaler.git?rev=13edc913fa2ea4da434455b62cf448c9af66a741#13edc913fa2ea4da434455b62cf448c9af66a741" }
+version = "0.1.0"
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
+    { name = "array-type" },
+    { name = "dataclass-initializer" },
     { name = "numpy" },
+    { name = "parameter-validator" },
     { name = "scikit-learn" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.1.0/data_scaler-0.1.0.tar.gz", hash = "sha256:a2291571cc299d87a2b916e9153e05c55ca042f80248e86d798ecced7a4b7aa5" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.1.0/data_scaler-0.1.0-py3-none-any.whl", hash = "sha256:21c92416de4aca9d6e057e70fb6e8e421f4c0fc1f25b9544708f5f335ae26441" },
 ]
 
 [[package]]
 name = "data-splitter"
-version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/DataSplitter.git?rev=eb453fb4f4e6d8d440ace155409ef055074228d5#eb453fb4f4e6d8d440ace155409ef055074228d5" }
+version = "0.1.1"
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
+    { name = "array-type" },
+    { name = "dataclass-initializer" },
     { name = "numpy" },
+    { name = "parameter-validator" },
     { name = "scikit-learn" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/DataSplitter/releases/download/v0.1.1/data_splitter-0.1.1.tar.gz", hash = "sha256:23e0c4bd65f068e27edafe01347b5e983b007cc1dde866040f2cb66415b7cfea" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/DataSplitter/releases/download/v0.1.1/data_splitter-0.1.1-py3-none-any.whl", hash = "sha256:5d13e71bcbd2544bcc83a3b926bad09186c1a9c213f722e85908cc8e1cb867e0" },
 ]
 
 [[package]]
 name = "dataclass-initializer"
-version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/DataclassInitializer.git#2d80f056935ae545f61230bdefd7dbf47382bf65" }
+version = "0.2.0"
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "omegaconf" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/DataclassInitializer/releases/download/v0.2.0/dataclass_initializer-0.2.0.tar.gz", hash = "sha256:e471548483a072163c7c70720b8d772d0e9f2d0b645a64b6333183fc1ac8ccb8" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/DataclassInitializer/releases/download/v0.2.0/dataclass_initializer-0.2.0-py3-none-any.whl", hash = "sha256:d241c87261b79e8d8381783d80c3af28aee506b7b3444673f8908ec7ce5fa90e" },
 ]
 
 [[package]]
 name = "dictconfig-handler"
-version = "0.1.0"
-source = { git = "https://github.com/ry-yoshida-dev/DictConfigHandler.git?rev=96b0b584648362812e3e9eb847f93c3fbbb1a67f#96b0b584648362812e3e9eb847f93c3fbbb1a67f" }
+version = "0.2.0"
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "dataclass-initializer" },
     { name = "omegaconf" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/DictConfigHandler/releases/download/v0.2.0/dictconfig_handler-0.2.0.tar.gz", hash = "sha256:ff18d15787ba7e2ff50c589c34ce6d3ba5b1d01f977ffe95224c1fa95318f376" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/DictConfigHandler/releases/download/v0.2.0/dictconfig_handler-0.2.0-py3-none-any.whl", hash = "sha256:b0e8d6b530bf68621a8d4c0d0ef407c0329dfe4e8e277cca29e38715f236418c" },
 ]
 
 [[package]]
@@ -568,6 +604,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/4b/1a/01d622913e6a65d447eb9a42d1ed71d2a50c4244de24091128aaab023875/pandas-3.1.1-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:daf86c882e376ae2a8a459b2f769258d2b6d75e09f6327440cf6eb8d425c5ceb", size = 12913291, upload-time = "2026-11-04T15:07:54.651Z" },
     { url = "https://files.pythonhosted.org/packages/69/73/76b46776b10c6ff7c2037e3748eeb713df8391a34b7768efa81a08c2a77a/pandas-3.1.1-cp315-cp315t-win_amd64.whl", hash = "sha256:f89fb8e88cc5791995cc076c526eac605adc157b6ac6cc619a33ddd0b8bf5871", size = 11273592, upload-time = "2026-11-04T15:07:57.141Z" },
     { url = "https://files.pythonhosted.org/packages/08/ab/cce173d73200410f06306a89dbbb5f2125bd64f66ca5eff393d53d813288/pandas-3.1.1-cp315-cp315t-win_arm64.whl", hash = "sha256:4e6f9a3036fc6a40c5ba00efe4092a45844212bdb6a63eda4ad5a5a4c8da45eb", size = 10604158, upload-time = "2026-11-04T15:07:59.733Z" },
+]
+
+[[package]]
+name = "parameter-validator"
+version = "0.1.0"
+source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://github.com/ry-yoshida-dev/ParameterValidator/releases/download/v0.1.0/parameter_validator-0.1.0.tar.gz", hash = "sha256:841d028812c52c35234b786ed6593aa0bc197d8b73e34196a4b568b0870aadaf" }
+wheels = [
+    { url = "https://github.com/ry-yoshida-dev/ParameterValidator/releases/download/v0.1.0/parameter_validator-0.1.0-py3-none-any.whl", hash = "sha256:c000ad872450c5023e2798da437686bb8243fe5c1041642b1bbd75aa66986846" },
 ]
 
 [[package]]

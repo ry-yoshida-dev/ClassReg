@@ -4,9 +4,6 @@ import math
 import unittest
 from typing import cast
 
-import numpy as np
-
-from classreg.hyperparameters.validator import ParameterValidator
 from classreg.tasks.classification import (
     AdaBoostParameters,
     BaselineParameters,
@@ -233,15 +230,6 @@ class TestParameterValidation(unittest.TestCase):
             _ = KNearestNeighborsParameters(n_neighbors=not_integer)
         with self.assertRaises(TypeError):
             _ = BaselineParameters(random_state=not_integer)
-
-    def test_integer_validator_accepts_integers_and_none(self) -> None:
-        ParameterValidator.require_integers(
-            plain=1, numpy_integer=np.int64(1), optional=None
-        )
-
-    def test_integer_validator_rejects_booleans(self) -> None:
-        with self.assertRaises(TypeError):
-            ParameterValidator.require_integers(flag=True)
 
 
 if __name__ == "__main__":

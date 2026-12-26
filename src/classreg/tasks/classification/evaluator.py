@@ -6,10 +6,9 @@ from functools import reduce
 from typing import override
 
 from array_type import NumericArray
-from data_splitter import StratifiedKFoldSplitter
+from data_splitter import GroupArray, SplitterConfig, SplitterMethod
 
 from ...evaluation import (
-    DatasetSplitter,
     EvaluableParametersLike,
     EvaluableProcessorLike,
     EvaluationReport,
@@ -20,7 +19,8 @@ from ...evaluation import (
     SupervisedEvaluator,
 )
 from .dataset import ClassificationDataset
-from .methods import BaselineParameters
+from .method import ClassificationMethod
+from .method_config import ClassificationMethodConfig
 from .metrics import (
     ClassificationMetric,
     ClassScoreKind,
@@ -28,7 +28,7 @@ from .metrics import (
     MetricValues,
 )
 from .processor import ClassificationProcessor
-from .types import GroupArray, LabelArray, LabelScalar, WeightArray
+from .types import LabelArray, LabelScalar, WeightArray
 
 
 @dataclass(frozen=True)
@@ -45,17 +45,23 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
 
     Attributes
     ----------
-    splitter : DatasetSplitter
+    splitter : SplitterConfig
         The strategy that partitions the dataset.
-    baseline : EvaluableParametersLike[LabelScalar, MetricValues] | None
-        The reference model evaluated on the same splits; None to skip it.
+    baseline : ClassificationMethodConfig
+        The reference model evaluated on the same splits.
+    is_baseline_evaluated : bool
+        Whether the baseline is evaluated; False to skip it.
     sample_weight_scope : SampleWeightScope
         Where per-sample weights apply, when they are given.
     """
 
-    splitter: DatasetSplitter = field(default_factory=StratifiedKFoldSplitter)
-    baseline: EvaluableParametersLike[LabelScalar, MetricValues] | None = field(
-        default_factory=BaselineParameters
+    splitter: SplitterConfig = field(
+        default_factory=lambda: SplitterConfig(SplitterMethod.STRATIFIED_K_FOLD)
+    )
+    baseline: ClassificationMethodConfig = field(
+        default_factory=lambda: ClassificationMethodConfig(
+            ClassificationMethod.BASELINE
+        )
     )
 
     @staticmethod
@@ -111,8 +117,9 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
             Non-negative per-sample weights, applied as sample_weight_scope
             says; None to weight all samples equally.
         groups : GroupArray | None
-            The group identifier of each sample, for the splitters that read them;
-            None for the others.
+            The group identifier of each sample, with shape (n_samples,);
+            required by splitters that keep groups together or fix the test
+            folds in advance, and ignored by the others.
 
         Returns
         -------
@@ -160,8 +167,9 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
             Non-negative per-sample weights, applied as sample_weight_scope
             says; None to weight all samples equally.
         groups : GroupArray | None
-            The group identifier of each sample, for the splitters that read them;
-            None for the others.
+            The group identifier of each sample, with shape (n_samples,);
+            required by splitters that keep groups together or fix the test
+            folds in advance, and ignored by the others.
 
         Returns
         -------

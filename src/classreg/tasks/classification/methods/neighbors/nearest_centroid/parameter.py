@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.neighbors import NearestCentroid
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
 from ....parameter import ClassificationParameters
 from ....processors import (
@@ -41,7 +41,9 @@ class NearestCentroidParameters(
 
     def _validate_parameters(self) -> None:
         if self.shrink_threshold is not None:
-            ParameterValidator.require_not_nan(shrink_threshold=self.shrink_threshold)
+            ParameterValidator.require_real_numbers(
+                shrink_threshold=self.shrink_threshold
+            )
             if self.shrink_threshold <= 0:
                 raise ValueError("shrink_threshold must be greater than 0 when set")
 

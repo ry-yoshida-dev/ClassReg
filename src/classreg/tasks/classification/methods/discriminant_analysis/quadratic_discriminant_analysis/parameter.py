@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.discriminant_analysis import QuadraticDiscriminantAnalysis
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
 from ....parameter import ClassificationParameters
 from ....processors import ProbabilisticClassificationProcessor
@@ -36,7 +36,7 @@ class QuadraticDiscriminantAnalysisParameters(
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             tol=self.tol,
         )
         if not 0 <= self.reg_param <= 1:

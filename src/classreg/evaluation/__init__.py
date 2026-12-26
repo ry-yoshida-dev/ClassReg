@@ -1,6 +1,7 @@
 from data_splitter import (
     DatasetSplitter,
     DataSplit,
+    GroupArray,
     GroupKFoldSplitter,
     HoldoutSplitter,
     KFoldSplitter,
@@ -12,6 +13,8 @@ from data_splitter import (
     RepeatedGroupHoldoutSplitter,
     RepeatedHoldoutSplitter,
     RepeatedKFoldSplitter,
+    SplitterConfig,
+    SplitterMethod,
     TimeSeriesSplitter,
 )
 
@@ -40,6 +43,7 @@ __all__ = [
     "EvaluationPartition",
     "EvaluationReport",
     "FoldEvaluation",
+    "GroupArray",
     "GroupKFoldSplitter",
     "HoldoutSplitter",
     "KFoldSplitter",
@@ -59,6 +63,8 @@ __all__ = [
     "RepeatedHoldoutSplitter",
     "RepeatedKFoldSplitter",
     "SampleWeightScope",
+    "SplitterConfig",
+    "SplitterMethod",
     "SupervisedEvaluator",
     "TimeSeriesSplitter",
 ]

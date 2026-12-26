@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.naive_bayes import MultinomialNB
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import ClassificationMethod
 from ....parameter import ClassificationParameters
 from ....processors import (
@@ -40,7 +40,7 @@ class MultinomialNaiveBayesParameters(
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             alpha=self.alpha,
         )
         if self.alpha <= 0:

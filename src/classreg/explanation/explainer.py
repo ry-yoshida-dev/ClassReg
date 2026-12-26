@@ -6,10 +6,10 @@ from typing import cast
 import numpy as np
 import shap
 from array_type import FloatArray, IndexArray, NumericArray
+from parameter_validator import ParameterValidator
 
 from ..feature_importance import FeatureImportance
 from ..hyperparameters.random_state import DEFAULT_RANDOM_STATE
-from ..hyperparameters.validator import ParameterValidator
 from .protocol import ExplainableProcessorLike
 from .shap_values import ShapValues
 

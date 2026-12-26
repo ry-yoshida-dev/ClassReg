@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from data_scaler import FeatureScaling
+from parameter_validator import ParameterValidator
 from sklearn.linear_model import QuantileRegressor
 
-from ......hyperparameters.validator import ParameterValidator
 from ....method import RegressionMethod
 from ....parameter import RegressionParameters
 from ....processor import RegressionProcessor
@@ -37,7 +37,7 @@ class QuantileParameters(RegressionParameters, method=RegressionMethod.QUANTILE)
         self._validate_parameters()
 
     def _validate_parameters(self) -> None:
-        ParameterValidator.require_not_nan(
+        ParameterValidator.require_real_numbers(
             alpha=self.alpha,
         )
         if not 0 < self.quantile < 1:
