@@ -11,4 +11,9 @@ class ClassifierMixin:
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
     ) -> float: ...
 
+class RegressorMixin:
+    def score(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> float: ...
+
 def clone[EstimatorT](estimator: EstimatorT, *, safe: bool = True) -> EstimatorT: ...

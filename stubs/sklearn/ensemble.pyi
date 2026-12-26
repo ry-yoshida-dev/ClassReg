@@ -1,11 +1,12 @@
-from typing import Literal
+from typing import Literal, Self
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from sklearn.base import ClassifierMixin, RegressorMixin
 
 from classreg.hyperparameters.monotonicity import MonotonicFeatures
 
-class RandomForestClassifier:
+class RandomForestClassifier(ClassifierMixin):
     n_estimators: int
     max_features: str | None
     bootstrap: bool
@@ -25,9 +26,13 @@ class RandomForestClassifier:
         class_weight: Literal["balanced"] | None = None,
         monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class HistGradientBoostingClassifier:
+class HistGradientBoostingClassifier(ClassifierMixin):
     learning_rate: float
     early_stopping: bool
 
@@ -49,9 +54,13 @@ class HistGradientBoostingClassifier:
         class_weight: Literal["balanced"] | None = None,
         monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class RandomForestRegressor:
+class RandomForestRegressor(RegressorMixin):
     n_estimators: int
     max_features: str | None
     bootstrap: bool
@@ -70,9 +79,12 @@ class RandomForestRegressor:
         random_state: int | None = None,
         monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class HistGradientBoostingRegressor:
+class HistGradientBoostingRegressor(RegressorMixin):
     loss: str
     learning_rate: float
     early_stopping: bool
@@ -95,9 +107,12 @@ class HistGradientBoostingRegressor:
         random_state: int | None = None,
         monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class ExtraTreesClassifier:
+class ExtraTreesClassifier(ClassifierMixin):
     n_estimators: int
     max_features: str | None
     bootstrap: bool
@@ -117,9 +132,13 @@ class ExtraTreesClassifier:
         class_weight: Literal["balanced"] | None = None,
         monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class ExtraTreesRegressor:
+class ExtraTreesRegressor(RegressorMixin):
     n_estimators: int
     max_features: str | None
     bootstrap: bool
@@ -138,9 +157,12 @@ class ExtraTreesRegressor:
         random_state: int | None = None,
         monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class GradientBoostingClassifier:
+class GradientBoostingClassifier(ClassifierMixin):
     n_estimators: int
     subsample: float
     n_iter_no_change: int | None
@@ -160,9 +182,13 @@ class GradientBoostingClassifier:
         tol: float = 1e-4,
         random_state: int | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class GradientBoostingRegressor:
+class GradientBoostingRegressor(RegressorMixin):
     loss: str
     alpha: float
     n_estimators: int
@@ -186,9 +212,12 @@ class GradientBoostingRegressor:
         tol: float = 1e-4,
         random_state: int | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class AdaBoostClassifier:
+class AdaBoostClassifier(ClassifierMixin):
     estimator: object
     n_estimators: int
     learning_rate: float
@@ -201,9 +230,13 @@ class AdaBoostClassifier:
         learning_rate: float = 1.0,
         random_state: int | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class AdaBoostRegressor:
+class AdaBoostRegressor(RegressorMixin):
     estimator: object
     n_estimators: int
     learning_rate: float
@@ -218,9 +251,12 @@ class AdaBoostRegressor:
         loss: str = "linear",
         random_state: int | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class BaggingClassifier:
+class BaggingClassifier(ClassifierMixin):
     estimator: object
     n_estimators: int
     bootstrap_features: bool
@@ -237,9 +273,13 @@ class BaggingClassifier:
         n_jobs: int | None = None,
         random_state: int | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class BaggingRegressor:
+class BaggingRegressor(RegressorMixin):
     estimator: object
     n_estimators: int
     bootstrap_features: bool
@@ -256,9 +296,12 @@ class BaggingRegressor:
         n_jobs: int | None = None,
         random_state: int | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class StackingClassifier:
+class StackingClassifier(ClassifierMixin):
     estimators: list[tuple[str, object]]
     final_estimator: object | None
     cv: int | None
@@ -273,9 +316,11 @@ class StackingClassifier:
         n_jobs: int | None = None,
         passthrough: bool = False,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class StackingRegressor:
+class StackingRegressor(RegressorMixin):
     estimators: list[tuple[str, object]]
     final_estimator: object | None
     cv: int | None
@@ -290,9 +335,10 @@ class StackingRegressor:
         n_jobs: int | None = None,
         passthrough: bool = False,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class VotingClassifier:
+class VotingClassifier(ClassifierMixin):
     estimators: list[tuple[str, object]]
     weights: list[float] | None
     voting: str
@@ -305,9 +351,11 @@ class VotingClassifier:
         weights: list[float] | None = None,
         n_jobs: int | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class VotingRegressor:
+class VotingRegressor(RegressorMixin):
     estimators: list[tuple[str, object]]
     weights: list[float] | None
 
@@ -318,4 +366,5 @@ class VotingRegressor:
         weights: list[float] | None = None,
         n_jobs: int | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...

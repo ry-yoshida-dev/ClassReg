@@ -2,8 +2,9 @@ from typing import Literal, Self
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from sklearn.base import ClassifierMixin, RegressorMixin
 
-class LogisticRegression:
+class LogisticRegression(ClassifierMixin):
     C: float
     l1_ratio: float
     solver: str
@@ -27,8 +28,9 @@ class LogisticRegression:
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
     ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class LinearRegression:
+class LinearRegression(RegressorMixin):
     fit_intercept: bool
     positive: bool
 
@@ -39,9 +41,12 @@ class LinearRegression:
         n_jobs: int | None = None,
         positive: bool = False,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class Ridge:
+class Ridge(RegressorMixin):
     alpha: float
 
     def __init__(
@@ -53,9 +58,12 @@ class Ridge:
         tol: float = 1e-4,
         random_state: int | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class Lasso:
+class Lasso(RegressorMixin):
     alpha: float
 
     def __init__(
@@ -67,9 +75,12 @@ class Lasso:
         tol: float = 1e-4,
         positive: bool = False,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class ElasticNet:
+class ElasticNet(RegressorMixin):
     alpha: float
     l1_ratio: float
 
@@ -83,9 +94,12 @@ class ElasticNet:
         tol: float = 1e-4,
         positive: bool = False,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class SGDClassifier:
+class SGDClassifier(ClassifierMixin):
     loss: str
     penalty: str
     l1_ratio: float
@@ -106,9 +120,13 @@ class SGDClassifier:
         random_state: int | None = None,
         class_weight: Literal["balanced"] | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, *, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def decision_function(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class SGDRegressor:
+class SGDRegressor(RegressorMixin):
     loss: str
     penalty: str
     l1_ratio: float
@@ -128,9 +146,12 @@ class SGDRegressor:
         epsilon: float = 0.1,
         random_state: int | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, *, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class HuberRegressor:
+class HuberRegressor(RegressorMixin):
     epsilon: float
 
     def __init__(
@@ -142,9 +163,12 @@ class HuberRegressor:
         fit_intercept: bool = True,
         tol: float = 1e-5,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class QuantileRegressor:
+class QuantileRegressor(RegressorMixin):
     quantile: float
 
     def __init__(
@@ -154,9 +178,12 @@ class QuantileRegressor:
         alpha: float = 1.0,
         fit_intercept: bool = True,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class PoissonRegressor:
+class PoissonRegressor(RegressorMixin):
     solver: str
 
     def __init__(
@@ -168,9 +195,12 @@ class PoissonRegressor:
         max_iter: int = 100,
         tol: float = 1e-4,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class Perceptron:
+class Perceptron(ClassifierMixin):
     penalty: str | None
     eta0: float
 
@@ -189,9 +219,13 @@ class Perceptron:
         random_state: int | None = 0,
         class_weight: Literal["balanced"] | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, *, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def decision_function(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class RidgeClassifier:
+class RidgeClassifier(ClassifierMixin):
     alpha: float
     class_weight: Literal["balanced"] | None
 
@@ -205,9 +239,13 @@ class RidgeClassifier:
         class_weight: Literal["balanced"] | None = None,
         random_state: int | None = None,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def decision_function(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class ARDRegression:
+class ARDRegression(RegressorMixin):
     alpha_1: float
     threshold_lambda: float
 
@@ -223,9 +261,10 @@ class ARDRegression:
         threshold_lambda: float = 1e4,
         fit_intercept: bool = True,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class BayesianRidge:
+class BayesianRidge(RegressorMixin):
     alpha_1: float
     lambda_2: float
 
@@ -240,9 +279,12 @@ class BayesianRidge:
         lambda_2: float = 1e-6,
         fit_intercept: bool = True,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class GammaRegressor:
+class GammaRegressor(RegressorMixin):
     alpha: float
     solver: str
 
@@ -255,9 +297,12 @@ class GammaRegressor:
         max_iter: int = 100,
         tol: float = 1e-4,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class TweedieRegressor:
+class TweedieRegressor(RegressorMixin):
     power: float
     link: str
     solver: str
@@ -273,9 +318,12 @@ class TweedieRegressor:
         max_iter: int = 100,
         tol: float = 1e-4,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class Lars:
+class Lars(RegressorMixin):
     n_nonzero_coefs: int
 
     def __init__(
@@ -284,9 +332,10 @@ class Lars:
         fit_intercept: bool = True,
         n_nonzero_coefs: int = 500,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class LassoLars:
+class LassoLars(RegressorMixin):
     alpha: float
     positive: bool
 
@@ -298,9 +347,10 @@ class LassoLars:
         max_iter: int = 500,
         positive: bool = False,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class LassoLarsIC:
+class LassoLarsIC(RegressorMixin):
     criterion: str
     noise_variance: float | None
 
@@ -313,9 +363,10 @@ class LassoLarsIC:
         positive: bool = False,
         noise_variance: float | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class OrthogonalMatchingPursuit:
+class OrthogonalMatchingPursuit(RegressorMixin):
     n_nonzero_coefs: int | None
     tol: float | None
 
@@ -326,9 +377,10 @@ class OrthogonalMatchingPursuit:
         tol: float | None = None,
         fit_intercept: bool = True,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class TheilSenRegressor:
+class TheilSenRegressor(RegressorMixin):
     max_subpopulation: int
     n_subsamples: int | None
 
@@ -343,4 +395,5 @@ class TheilSenRegressor:
         random_state: int | None = None,
         n_jobs: int | None = None,
     ) -> None: ...
+    def fit(self, X: ArrayLike, y: ArrayLike) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...

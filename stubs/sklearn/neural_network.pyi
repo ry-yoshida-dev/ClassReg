@@ -1,7 +1,10 @@
+from typing import Self
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from sklearn.base import ClassifierMixin, RegressorMixin
 
-class MLPClassifier:
+class MLPClassifier(ClassifierMixin):
     hidden_layer_sizes: tuple[int, ...]
     activation: str
     solver: str
@@ -22,9 +25,13 @@ class MLPClassifier:
         validation_fraction: float = 0.1,
         n_iter_no_change: int = 10,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.integer | np.bool_ | np.str_]: ...
+    def predict_proba(self, X: ArrayLike) -> NDArray[np.floating]: ...
 
-class MLPRegressor:
+class MLPRegressor(RegressorMixin):
     hidden_layer_sizes: tuple[int, ...]
     activation: str
     solver: str
@@ -45,4 +52,7 @@ class MLPRegressor:
         validation_fraction: float = 0.1,
         n_iter_no_change: int = 10,
     ) -> None: ...
+    def fit(
+        self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
+    ) -> Self: ...
     def predict(self, X: ArrayLike) -> NDArray[np.floating]: ...
