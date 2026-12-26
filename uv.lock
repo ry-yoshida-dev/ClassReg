@@ -14,7 +14,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:20:04.659322Z"
+exclude-newer = "2026-12-19T12:20:05.952033Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -115,7 +115,7 @@ wheels = [
 
 [[package]]
 name = "classreg"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
