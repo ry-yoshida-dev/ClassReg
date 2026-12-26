@@ -4,6 +4,8 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from sklearn.base import ClassifierMixin, RegressorMixin
 
+from classreg.hyperparameters.monotonicity import MonotonicFeatures
+
 class RandomForestClassifier(ClassifierMixin):
     n_estimators: int
     max_features: str | None
@@ -22,7 +24,7 @@ class RandomForestClassifier(ClassifierMixin):
         n_jobs: int | None = None,
         random_state: int | None = None,
         class_weight: Literal["balanced"] | None = None,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def fit(
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
@@ -50,7 +52,7 @@ class HistGradientBoostingClassifier(ClassifierMixin):
         tol: float = 1e-7,
         random_state: int | None = None,
         class_weight: Literal["balanced"] | None = None,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def fit(
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
@@ -75,7 +77,7 @@ class RandomForestRegressor(RegressorMixin):
         bootstrap: bool = True,
         n_jobs: int | None = None,
         random_state: int | None = None,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def fit(
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
@@ -103,7 +105,7 @@ class HistGradientBoostingRegressor(RegressorMixin):
         n_iter_no_change: int = 10,
         tol: float = 1e-7,
         random_state: int | None = None,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def fit(
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
@@ -128,7 +130,7 @@ class ExtraTreesClassifier(ClassifierMixin):
         n_jobs: int | None = None,
         random_state: int | None = None,
         class_weight: Literal["balanced"] | None = None,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def fit(
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
@@ -153,7 +155,7 @@ class ExtraTreesRegressor(RegressorMixin):
         bootstrap: bool = False,
         n_jobs: int | None = None,
         random_state: int | None = None,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def fit(
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None

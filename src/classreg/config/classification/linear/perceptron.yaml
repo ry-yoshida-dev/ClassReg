@@ -1,0 +1,14 @@
+method: Perceptron
+parameters:
+  penalty: null
+  alpha: 0.0001
+  l1_ratio: 0.15
+  learning_rate: 1.0
+  max_iter: 1000
+  tol: 0.001
+  is_intercept_fitted: true
+  is_shuffled: true
+  class_weighting: uniform
+  n_jobs: null
+  scaling: standard
+  random_state: 114514

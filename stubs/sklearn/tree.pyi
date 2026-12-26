@@ -4,6 +4,8 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from sklearn.base import ClassifierMixin, RegressorMixin
 
+from classreg.hyperparameters.monotonicity import MonotonicFeatures
+
 class DecisionTreeClassifier(ClassifierMixin):
     criterion: str
     max_depth: int | None
@@ -19,7 +21,7 @@ class DecisionTreeClassifier(ClassifierMixin):
         max_leaf_nodes: int | None = None,
         class_weight: Literal["balanced"] | None = None,
         ccp_alpha: float = 0.0,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def fit(
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
@@ -41,7 +43,7 @@ class DecisionTreeRegressor(RegressorMixin):
         random_state: int | None = None,
         max_leaf_nodes: int | None = None,
         ccp_alpha: float = 0.0,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def fit(
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
@@ -64,7 +66,7 @@ class ExtraTreeClassifier(ClassifierMixin):
         max_leaf_nodes: int | None = None,
         ccp_alpha: float = 0.0,
         class_weight: Literal["balanced"] | None = None,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def fit(
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None
@@ -87,7 +89,7 @@ class ExtraTreeRegressor(RegressorMixin):
         random_state: int | None = None,
         max_leaf_nodes: int | None = None,
         ccp_alpha: float = 0.0,
-        monotonic_cst: list[int] | None = None,
+        monotonic_cst: list[int] | MonotonicFeatures | None = None,
     ) -> None: ...
     def fit(
         self, X: ArrayLike, y: ArrayLike, sample_weight: ArrayLike | None = None

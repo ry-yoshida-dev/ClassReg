@@ -1,0 +1,5 @@
+method: LinearDiscriminantAnalysis
+parameters:
+  solver: svd
+  shrinkage: null
+  tol: 0.0001

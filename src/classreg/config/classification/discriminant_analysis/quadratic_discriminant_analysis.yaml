@@ -1,0 +1,4 @@
+method: QuadraticDiscriminantAnalysis
+parameters:
+  reg_param: 0.0
+  tol: 0.0001

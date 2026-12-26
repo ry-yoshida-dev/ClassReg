@@ -1,0 +1,6 @@
+method: LinearRegression
+parameters:
+  is_intercept_fitted: true
+  is_coefficient_positive: false
+  n_jobs: null
+  scaling: none

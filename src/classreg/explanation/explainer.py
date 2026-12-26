@@ -8,8 +8,8 @@ import shap
 from array_type import FloatArray, IndexArray, NumericArray
 
 from ..feature_importance import FeatureImportance
-from ..parameter_validator import ParameterValidator
-from ..random_state import DEFAULT_RANDOM_STATE
+from ..hyperparameters.random_state import DEFAULT_RANDOM_STATE
+from ..hyperparameters.validator import ParameterValidator
 from .protocol import ExplainableProcessorLike
 from .shap_values import ShapValues
 

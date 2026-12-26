@@ -1,0 +1,8 @@
+method: GaussianProcess
+parameters:
+  kernel: rbf
+  alpha: 1.0e-10
+  n_restarts_optimizer: 0
+  is_target_normalized: true
+  scaling: standard
+  random_state: 114514

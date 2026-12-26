@@ -1,0 +1,8 @@
+method: Huber
+parameters:
+  epsilon: 1.35
+  alpha: 0.0001
+  max_iter: 100
+  tol: 1.0e-05
+  is_intercept_fitted: true
+  scaling: standard

@@ -1,0 +1,15 @@
+method: ExtraTrees
+parameters:
+  n_estimators: 100
+  criterion: gini
+  max_depth: null
+  min_samples_split: 2
+  min_samples_leaf: 1
+  max_features: sqrt
+  is_bootstrapped: false
+  class_weighting: uniform
+  n_jobs: null
+  monotonic_features:
+    increasing: []
+    decreasing: []
+  random_state: 114514

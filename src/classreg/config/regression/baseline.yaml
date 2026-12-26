@@ -1,0 +1,3 @@
+method: Baseline
+parameters:
+  strategy: mean

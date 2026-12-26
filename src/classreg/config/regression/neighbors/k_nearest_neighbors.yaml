@@ -1,0 +1,9 @@
+method: KNearestNeighbors
+parameters:
+  n_neighbors: 5
+  weighting: uniform
+  algorithm: auto
+  leaf_size: 30
+  metric: euclidean
+  n_jobs: null
+  scaling: standard

@@ -1,0 +1,13 @@
+method: ExtraTree
+parameters:
+  criterion: squared_error
+  max_depth: null
+  min_samples_split: 2
+  min_samples_leaf: 1
+  max_features: null
+  max_leaf_nodes: null
+  ccp_alpha: 0.0
+  monotonic_features:
+    increasing: []
+    decreasing: []
+  random_state: 114514

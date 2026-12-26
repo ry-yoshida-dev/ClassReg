@@ -11,7 +11,7 @@ from numpy.typing import NDArray
 
 from ..dataset import SupervisedDataset
 from ..feature_importance import FeatureImportance
-from ..types import WeightArray
+from ..types import GroupArray, WeightArray
 from .comparison import ModelComparison
 from .fold import FoldEvaluation
 from .metric_summary import MetricSummary
@@ -57,6 +57,7 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         y: NDArray[TargetT],
         importance: PermutationImportance[MetricsT] | None = None,
         sample_weight: WeightArray | None = None,
+        groups: GroupArray | None = None,
     ) -> EvaluationReport[MetricsT]:
         """
         Evaluate one model configuration.
@@ -76,6 +77,9 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         sample_weight : WeightArray | None
             Non-negative per-sample weights, applied as sample_weight_scope
             says; None to weight all samples equally.
+        groups : GroupArray | None
+            The group identifier of each sample, for the splitters that read them;
+            None for the others.
 
         Returns
         -------
@@ -96,7 +100,9 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
             parameters.build_processor()
         )
         self._validate_weight_support({processor.method.value: processor}, dataset)
-        splits: tuple[DataSplit, ...] = self.splitter.split(dataset.X, dataset.y)
+        splits: tuple[DataSplit, ...] = self.splitter.split(
+            dataset.X, dataset.y, groups
+        )
         self._validate_split_weights(dataset, splits)
         model: ModelEvaluation[MetricsT] = self._evaluate_on_splits(
             parameters, dataset, splits, importance
@@ -118,6 +124,7 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         y: NDArray[TargetT],
         metric: MetricLike[MetricsT],
         sample_weight: WeightArray | None = None,
+        groups: GroupArray | None = None,
     ) -> ModelComparison[MetricsT]:
         """
         Rank model configurations evaluated on identical splits.
@@ -135,6 +142,9 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         sample_weight : WeightArray | None
             Non-negative per-sample weights, applied as sample_weight_scope
             says; None to weight all samples equally.
+        groups : GroupArray | None
+            The group identifier of each sample, for the splitters that read them;
+            None for the others.
 
         Returns
         -------
@@ -160,7 +170,9 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
             },
             dataset,
         )
-        splits: tuple[DataSplit, ...] = self.splitter.split(dataset.X, dataset.y)
+        splits: tuple[DataSplit, ...] = self.splitter.split(
+            dataset.X, dataset.y, groups
+        )
         self._validate_split_weights(dataset, splits)
         evaluated: list[RankedModel[MetricsT]] = [
             self._rank_candidate(name, parameters, dataset, splits, metric)

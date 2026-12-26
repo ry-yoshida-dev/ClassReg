@@ -1,0 +1,22 @@
+method: Bagging
+parameters:
+  estimator:
+    method: DecisionTree
+    parameters:
+      criterion: squared_error
+      max_depth: null
+      min_samples_split: 2
+      min_samples_leaf: 1
+      max_leaf_nodes: null
+      ccp_alpha: 0.0
+      monotonic_features:
+        increasing: []
+        decreasing: []
+      random_state: 114514
+  n_estimators: 10
+  max_samples: 1.0
+  max_features: 1.0
+  is_bootstrapped: true
+  is_feature_bootstrapped: false
+  n_jobs: null
+  random_state: 114514
