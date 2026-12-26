@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from inspect import signature
 from typing import override
 
 from data_scaler import FeatureScaling, ScalingKind
@@ -122,7 +123,7 @@ class LogisticRegressionParameters(
         estimator: LogisticRegression | SignConstrainedLogisticRegression
         if not self.monotonic_features.is_constrained:
             estimator = LogisticRegression(
-                C=self.C,
+                **self._regularization_arguments(),
                 l1_ratio=self.l1_ratio,
                 solver=self.solver.value,
                 max_iter=self.max_iter,
@@ -144,3 +145,9 @@ class LogisticRegressionParameters(
             method=ClassificationMethod.LOGISTIC_REGRESSION,
             estimator=self.scaling.build_pipeline(estimator),
         )
+
+    def _regularization_arguments(self) -> dict[str, float]:
+        # scikit-learn 1.10 deprecates C in favor of alpha, its inverse, which 1.9 lacks.
+        if "alpha" in signature(LogisticRegression).parameters:
+            return {"alpha": 1.0 / self.C}
+        return {"C": self.C}

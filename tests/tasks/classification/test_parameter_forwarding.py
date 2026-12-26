@@ -56,7 +56,12 @@ class TestParameterForwarding(unittest.TestCase):
         assert isinstance(processor.estimator, Pipeline)
         estimator: object = processor.estimator.named_steps["estimator"]
         assert isinstance(estimator, LogisticRegression)
-        self.assertEqual(estimator.C, 0.5)
+        # scikit-learn 1.10 takes the regularization as alpha, the inverse of C.
+        arguments: dict[str, object] = estimator.get_params()
+        if "alpha" in arguments:
+            self.assertEqual(arguments["alpha"], 2.0)
+        else:
+            self.assertEqual(arguments["C"], 0.5)
         self.assertEqual(estimator.class_weight, "balanced")
 
     def test_svc_gamma_rule_and_value(self) -> None:
