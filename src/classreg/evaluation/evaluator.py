@@ -92,7 +92,8 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         importance : PermutationImportance[MetricsT] | None
             The permutation importance to measure on each test partition, with
             the model fitted on that fold; None to skip it. Folds where its
-            metric is undefined are left out.
+            metric is undefined are left out, so the report has no importance
+            when it is undefined in all of them.
         sample_weight : WeightArray | None
             Non-negative per-sample weights, applied as sample_weight_scope
             says; None to weight all samples equally.
@@ -110,11 +111,10 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         ------
         ValueError
             If the data is invalid, groups are missing or invalid for the
-            splitter, a split cannot be trained and tested on, the importance
-            metric is undefined in every test partition, or weights are given
-            and the model or the baseline does not support them, or a fold has
-            no positive weight where it needs one, both detected before any
-            training.
+            splitter, a split cannot be trained and tested on, or weights are
+            given and the model or the baseline does not support them, or a
+            fold has no positive weight where it needs one, both detected
+            before any training.
         TypeError
             If groups do not hold integer or string identifiers.
         """
@@ -128,10 +128,6 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         model: ModelEvaluation[MetricsT] = self._evaluate_on_splits(
             parameters, dataset, splits, importance
         )
-        if importance is not None and model.feature_importance is None:
-            raise ValueError(
-                f"{importance.metric.value} is undefined in every test partition, so it cannot measure permutation importance"
-            )
         return EvaluationReport(
             model=model,
             baseline=self._evaluate_baseline(dataset, splits),

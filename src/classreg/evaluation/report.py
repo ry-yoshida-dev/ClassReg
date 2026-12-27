@@ -40,12 +40,13 @@ class EvaluationReport[MetricsT]:
         Raises
         ------
         ValueError
-            If the evaluation did not measure permutation importance.
+            If the evaluation did not measure permutation importance, or its
+            metric is undefined in every test partition.
         """
         importance: FeatureImportance | None = self.model.feature_importance
         if importance is None:
             raise ValueError(
-                "this report has no feature importance; pass importance to evaluate"
+                "this report has no feature importance; pass importance to evaluate, with a metric defined in a test partition"
             )
         return importance
 
