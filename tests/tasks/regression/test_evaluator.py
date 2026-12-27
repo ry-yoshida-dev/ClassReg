@@ -17,12 +17,12 @@ from classreg.tasks.regression import (
     KNearestNeighborsParameters,
     LinearRegressionParameters,
     MetricSummary,
-    MetricValues,
     ModelComparison,
     ModelEvaluation,
     RandomForestParameters,
     RegressionEvaluator,
     RegressionMetric,
+    RegressionMetricValues,
     RidgeParameters,
     SplitterConfig,
     SplitterMethod,
@@ -43,8 +43,8 @@ def _targets_with_zero_in_some_test_folds() -> tuple[NumericArray, TargetArray]:
 class TestEvaluate(unittest.TestCase):
     def test_linear_signal_beats_baseline(self) -> None:
         X, y = linear_data()
-        report: EvaluationReport[MetricValues] = RegressionEvaluator().evaluate(
-            LinearRegressionParameters(), X, y
+        report: EvaluationReport[RegressionMetricValues] = (
+            RegressionEvaluator().evaluate(LinearRegressionParameters(), X, y)
         )
         self.assertEqual(len(report.model.folds), 5)
         self.assertGreater(report.model.summarize(RegressionMetric.R2).mean, 0.99)
@@ -53,14 +53,16 @@ class TestEvaluate(unittest.TestCase):
 
     def test_noise_does_not_beat_baseline(self) -> None:
         X, y = noise_data()
-        report: EvaluationReport[MetricValues] = RegressionEvaluator().evaluate(
-            RandomForestParameters(n_estimators=20), X, y
+        report: EvaluationReport[RegressionMetricValues] = (
+            RegressionEvaluator().evaluate(
+                RandomForestParameters(n_estimators=20), X, y
+            )
         )
         self.assertLess(report.get_baseline_improvement(RegressionMetric.RMSE), 0.0)
 
     def test_overfitting_shows_as_train_test_gap(self) -> None:
         X, y = noise_data()
-        model: ModelEvaluation[MetricValues] = (
+        model: ModelEvaluation[RegressionMetricValues] = (
             RegressionEvaluator(is_baseline_evaluated=False)
             .evaluate(DecisionTreeParameters(), X, y)
             .model
@@ -82,10 +84,10 @@ class TestEvaluate(unittest.TestCase):
             splitter=SplitterConfig.from_splitter(splitter),
             is_baseline_evaluated=False,
         )
-        clean: EvaluationReport[MetricValues] = evaluator.evaluate(
+        clean: EvaluationReport[RegressionMetricValues] = evaluator.evaluate(
             KNearestNeighborsParameters(), X, y
         )
-        perturbed: EvaluationReport[MetricValues] = evaluator.evaluate(
+        perturbed: EvaluationReport[RegressionMetricValues] = evaluator.evaluate(
             KNearestNeighborsParameters(), X_with_test_outlier, y
         )
         self.assertEqual(
@@ -96,10 +98,10 @@ class TestEvaluate(unittest.TestCase):
     def test_is_reproducible(self) -> None:
         X, y = noise_data()
         evaluator: RegressionEvaluator = RegressionEvaluator()
-        first: EvaluationReport[MetricValues] = evaluator.evaluate(
+        first: EvaluationReport[RegressionMetricValues] = evaluator.evaluate(
             RandomForestParameters(n_estimators=5), X, y
         )
-        second: EvaluationReport[MetricValues] = evaluator.evaluate(
+        second: EvaluationReport[RegressionMetricValues] = evaluator.evaluate(
             RandomForestParameters(n_estimators=5), X, y
         )
         self.assertEqual(first, second)
@@ -108,8 +110,8 @@ class TestEvaluate(unittest.TestCase):
         X, y = linear_data()
         y[:] = np.round(y)
         y[np.arange(0, y.size, 2)] = 0.0
-        report: EvaluationReport[MetricValues] = RegressionEvaluator().evaluate(
-            RidgeParameters(), X, y
+        report: EvaluationReport[RegressionMetricValues] = (
+            RegressionEvaluator().evaluate(RidgeParameters(), X, y)
         )
         self.assertFalse(report.model.is_defined(RegressionMetric.MAPE))
         self.assertTrue(report.model.is_defined(RegressionMetric.MAE))
@@ -118,8 +120,8 @@ class TestEvaluate(unittest.TestCase):
 
     def test_partially_defined_metric_states_fold_coverage(self) -> None:
         X, y = _targets_with_zero_in_some_test_folds()
-        report: EvaluationReport[MetricValues] = RegressionEvaluator().evaluate(
-            RidgeParameters(), X, y
+        report: EvaluationReport[RegressionMetricValues] = (
+            RegressionEvaluator().evaluate(RidgeParameters(), X, y)
         )
         summary: MetricSummary = report.model.summarize(RegressionMetric.MAPE)
         self.assertTrue(summary.is_partial)
@@ -129,7 +131,7 @@ class TestEvaluate(unittest.TestCase):
 
     def test_no_baseline(self) -> None:
         X, y = linear_data()
-        report: EvaluationReport[MetricValues] = RegressionEvaluator(
+        report: EvaluationReport[RegressionMetricValues] = RegressionEvaluator(
             is_baseline_evaluated=False
         ).evaluate(RidgeParameters(), X, y)
         self.assertIsNone(report.baseline)
@@ -138,7 +140,7 @@ class TestEvaluate(unittest.TestCase):
 
     def test_holdout_has_unknown_variability(self) -> None:
         X, y = linear_data()
-        report: EvaluationReport[MetricValues] = RegressionEvaluator(
+        report: EvaluationReport[RegressionMetricValues] = RegressionEvaluator(
             splitter=SplitterConfig(SplitterMethod.HOLDOUT)
         ).evaluate(RidgeParameters(), X, y)
         summary: MetricSummary = report.model.summarize(RegressionMetric.RMSE)
@@ -147,14 +149,14 @@ class TestEvaluate(unittest.TestCase):
 
     def test_group_splitter(self) -> None:
         X, y = linear_data()
-        report: EvaluationReport[MetricValues] = RegressionEvaluator(
+        report: EvaluationReport[RegressionMetricValues] = RegressionEvaluator(
             splitter=SplitterConfig(SplitterMethod.GROUP_K_FOLD, {"n_splits": 3})
         ).evaluate(RidgeParameters(), X, y, groups=np.arange(y.size) % 12)
         self.assertEqual(len(report.model.folds), 3)
 
     def test_time_series_splitter(self) -> None:
         X, y = linear_data()
-        report: EvaluationReport[MetricValues] = RegressionEvaluator(
+        report: EvaluationReport[RegressionMetricValues] = RegressionEvaluator(
             splitter=SplitterConfig(SplitterMethod.TIME_SERIES, {"n_splits": 3})
         ).evaluate(RidgeParameters(), X, y)
         self.assertEqual(len(report.model.folds), 3)
@@ -171,13 +173,15 @@ class TestEvaluate(unittest.TestCase):
 class TestCompare(unittest.TestCase):
     def test_lower_better_default_metric_ranks_ascending(self) -> None:
         X, y = linear_data()
-        comparison: ModelComparison[MetricValues] = RegressionEvaluator().compare(
-            {
-                "underfit": DecisionTreeParameters(max_depth=1),
-                "fit": LinearRegressionParameters(),
-            },
-            X,
-            y,
+        comparison: ModelComparison[RegressionMetricValues] = (
+            RegressionEvaluator().compare(
+                {
+                    "underfit": DecisionTreeParameters(max_depth=1),
+                    "fit": LinearRegressionParameters(),
+                },
+                X,
+                y,
+            )
         )
         self.assertEqual(comparison.metric, RegressionMetric.RMSE)
         self.assertEqual(comparison.best.name, "fit")
@@ -188,14 +192,16 @@ class TestCompare(unittest.TestCase):
 
     def test_higher_better_metric_ranks_descending(self) -> None:
         X, y = linear_data()
-        comparison: ModelComparison[MetricValues] = RegressionEvaluator().compare(
-            {
-                "underfit": DecisionTreeParameters(max_depth=1),
-                "fit": LinearRegressionParameters(),
-            },
-            X,
-            y,
-            metric=RegressionMetric.R2,
+        comparison: ModelComparison[RegressionMetricValues] = (
+            RegressionEvaluator().compare(
+                {
+                    "underfit": DecisionTreeParameters(max_depth=1),
+                    "fit": LinearRegressionParameters(),
+                },
+                X,
+                y,
+                metric=RegressionMetric.R2,
+            )
         )
         self.assertEqual(comparison.best.name, "fit")
         self.assertGreater(
@@ -207,7 +213,7 @@ class TestCompare(unittest.TestCase):
         evaluator: RegressionEvaluator = RegressionEvaluator(
             splitter=SplitterConfig(SplitterMethod.K_FOLD, {"n_splits": 3})
         )
-        comparison: ModelComparison[MetricValues] = evaluator.compare(
+        comparison: ModelComparison[RegressionMetricValues] = evaluator.compare(
             {"first": DecisionTreeParameters(), "second": DecisionTreeParameters()},
             X,
             y,

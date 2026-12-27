@@ -15,7 +15,7 @@ from ...evaluation import (
     MetricLike,
     ModelComparison,
     ModelEvaluation,
-    PermutationImportance,
+    PermutationImportanceCalculator,
     SupervisedEvaluator,
 )
 from .dataset import ClassificationDataset
@@ -23,16 +23,18 @@ from .method import ClassificationMethod
 from .method_config import ClassificationMethodConfig
 from .metrics import (
     ClassificationMetric,
+    ClassificationMetricValues,
     ClassScoreKind,
     ConfusionMatrix,
-    MetricValues,
 )
 from .processor import ClassificationProcessor
 from .types import LabelArray, LabelScalar, WeightArray
 
 
 @dataclass(frozen=True)
-class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
+class ClassificationEvaluator(
+    SupervisedEvaluator[LabelScalar, ClassificationMetricValues]
+):
     """
     Evaluator with stratified folds and a class prior baseline by default.
 
@@ -66,7 +68,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
 
     @staticmethod
     def combine_confusion_matrices(
-        evaluation: ModelEvaluation[MetricValues],
+        evaluation: ModelEvaluation[ClassificationMetricValues],
     ) -> ConfusionMatrix:
         """
         Sum the confusion matrices of all test partitions of an evaluation.
@@ -75,7 +77,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
 
         Parameters
         ----------
-        evaluation : ModelEvaluation[MetricValues]
+        evaluation : ModelEvaluation[ClassificationMetricValues]
             The cross-validated evaluation.
 
         Returns
@@ -91,25 +93,28 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
     @override
     def evaluate(
         self,
-        parameters: EvaluableParametersLike[LabelScalar, MetricValues],
+        parameters: EvaluableParametersLike[LabelScalar, ClassificationMetricValues],
         X: NumericArray,
         y: LabelArray,
-        importance: PermutationImportance[MetricValues] | None = None,
+        importance_calculator: PermutationImportanceCalculator[
+            ClassificationMetricValues
+        ]
+        | None = None,
         sample_weight: WeightArray | None = None,
         groups: GroupArray | None = None,
-    ) -> EvaluationReport[MetricValues]:
+    ) -> EvaluationReport[ClassificationMetricValues]:
         """
         Evaluate one model configuration.
 
         Parameters
         ----------
-        parameters : EvaluableParametersLike[LabelScalar, MetricValues]
+        parameters : EvaluableParametersLike[LabelScalar, ClassificationMetricValues]
             The model configuration.
         X : NumericArray
             The feature matrix.
         y : LabelArray
             The class labels.
-        importance : PermutationImportance[MetricValues] | None
+        importance_calculator : PermutationImportanceCalculator[ClassificationMetricValues] | None
             The permutation importance to measure on each test partition, with
             the model fitted on that fold; None to skip it. Folds where its
             metric is undefined are left out.
@@ -123,7 +128,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
 
         Returns
         -------
-        EvaluationReport[MetricValues]
+        EvaluationReport[ClassificationMetricValues]
             The per-fold results and the baseline.
 
         Raises
@@ -133,35 +138,39 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
             which is detected before any training, or for the reasons of the
             base method.
         """
-        if importance is not None:
+        if importance_calculator is not None:
             self._validate_candidates(
                 {parameters.build_processor().method.value: parameters},
-                importance.metric,
+                importance_calculator.metric,
             )
-        return super().evaluate(parameters, X, y, importance, sample_weight, groups)
+        return super().evaluate(
+            parameters, X, y, importance_calculator, sample_weight, groups
+        )
 
     @override
     def compare(
         self,
-        candidates: Mapping[str, EvaluableParametersLike[LabelScalar, MetricValues]],
+        candidates: Mapping[
+            str, EvaluableParametersLike[LabelScalar, ClassificationMetricValues]
+        ],
         X: NumericArray,
         y: LabelArray,
-        metric: MetricLike[MetricValues] = ClassificationMetric.MACRO_F1,
+        metric: MetricLike[ClassificationMetricValues] = ClassificationMetric.MACRO_F1,
         sample_weight: WeightArray | None = None,
         groups: GroupArray | None = None,
-    ) -> ModelComparison[MetricValues]:
+    ) -> ModelComparison[ClassificationMetricValues]:
         """
         Rank model configurations evaluated on identical splits.
 
         Parameters
         ----------
-        candidates : Mapping[str, EvaluableParametersLike[LabelScalar, MetricValues]]
+        candidates : Mapping[str, EvaluableParametersLike[LabelScalar, ClassificationMetricValues]]
             The model configurations by name.
         X : NumericArray
             The feature matrix.
         y : LabelArray
             The class labels.
-        metric : MetricLike[MetricValues]
+        metric : MetricLike[ClassificationMetricValues]
             The metric to rank by, using its mean over the test partitions.
         sample_weight : WeightArray | None
             Non-negative per-sample weights, applied as sample_weight_scope
@@ -173,7 +182,7 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
 
         Returns
         -------
-        ModelComparison[MetricValues]
+        ModelComparison[ClassificationMetricValues]
             The candidates, best first.
 
         Raises
@@ -187,15 +196,17 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
 
     @staticmethod
     def _validate_candidates(
-        candidates: Mapping[str, EvaluableParametersLike[LabelScalar, MetricValues]],
-        metric: MetricLike[MetricValues],
+        candidates: Mapping[
+            str, EvaluableParametersLike[LabelScalar, ClassificationMetricValues]
+        ],
+        metric: MetricLike[ClassificationMetricValues],
     ) -> None:
         if not isinstance(metric, ClassificationMetric):
             return
         for name, parameters in candidates.items():
-            processor: EvaluableProcessorLike[LabelScalar, MetricValues] = (
-                parameters.build_processor()
-            )
+            processor: EvaluableProcessorLike[
+                LabelScalar, ClassificationMetricValues
+            ] = parameters.build_processor()
             if not isinstance(processor, ClassificationProcessor):
                 continue
             kind: ClassScoreKind = processor.score_kind
@@ -211,5 +222,5 @@ class ClassificationEvaluator(SupervisedEvaluator[LabelScalar, MetricValues]):
         return ClassificationDataset(X=X, y=y, sample_weight=sample_weight)
 
     @override
-    def _list_metrics(self) -> tuple[MetricLike[MetricValues], ...]:
+    def _list_metrics(self) -> tuple[MetricLike[ClassificationMetricValues], ...]:
         return tuple(ClassificationMetric)

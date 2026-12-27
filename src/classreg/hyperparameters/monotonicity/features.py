@@ -55,7 +55,7 @@ class MonotonicFeatures:
         """
         Get the value to give an estimator as ``monotonic_cst``.
 
-        ``MonotonicFeaturesBinding`` replaces it with per-feature constraints
+        ``MonotonicFeaturesBinder`` replaces it with per-feature constraints
         when the estimator is fitted.
 
         Returns

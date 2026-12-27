@@ -8,7 +8,7 @@ Performance metrics computed from true labels, predicted labels, and per-class s
 
 | Component | Description |
 |-----------|-------------|
-| [values.py](./values.py) | `MetricValues`, all metrics for one set of samples. |
+| [values.py](./values.py) | `ClassificationMetricValues`, all metrics for one set of samples. |
 | [metric.py](./metric.py) | `ClassificationMetric` enum of scalar metrics, with their direction of improvement. |
 | [per_class.py](./per_class.py) | `PerClassMetrics`, the metrics of a single class. |
 | [confusion_matrix.py](./confusion_matrix.py) | `ConfusionMatrix`, which can be normalized and combined across folds. |

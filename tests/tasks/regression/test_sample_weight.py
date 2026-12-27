@@ -11,14 +11,14 @@ from classreg.tasks.regression import (
     GaussianProcessParameters,
     KNearestNeighborsParameters,
     LinearRegressionParameters,
-    MetricValues,
     ModelComparison,
-    PermutationImportance,
+    PermutationImportanceCalculator,
     RegressionDataset,
     RegressionEvaluator,
     RegressionMethod,
     RegressionMethodConfig,
     RegressionMetric,
+    RegressionMetricValues,
     RegressionProcessor,
     RidgeParameters,
     SampleWeightScope,
@@ -39,7 +39,7 @@ def _integer_weights(num_samples: int) -> NDArray[np.int64]:
     return rng.integers(1, 4, size=num_samples)
 
 
-def _read(metric: RegressionMetric, metrics: MetricValues) -> float:
+def _read(metric: RegressionMetric, metrics: RegressionMetricValues) -> float:
     value: float | None = metric.read_from(metrics)
     assert value is not None
     return value
@@ -149,7 +149,7 @@ class TestProcessor(unittest.TestCase):
         X, y = linear_data(num_samples=30)
         processor: RegressionProcessor = GaussianProcessParameters().build_processor()
         processor.fit(X, y)
-        metrics: MetricValues = processor.evaluate(X, y, np.ones(30))
+        metrics: RegressionMetricValues = processor.evaluate(X, y, np.ones(30))
         self.assertEqual(metrics, processor.evaluate(X, y))
 
 
@@ -159,8 +159,10 @@ class TestMetrics(unittest.TestCase):
         y_true: FloatArray = rng.uniform(1.0, 5.0, size=25)
         y_pred: FloatArray = y_true + rng.normal(size=25)
         weights: NDArray[np.int64] = _integer_weights(25)
-        weighted: MetricValues = MetricValues.compute(y_true, y_pred, weights)
-        duplicated: MetricValues = MetricValues.compute(
+        weighted: RegressionMetricValues = RegressionMetricValues.compute(
+            y_true, y_pred, weights
+        )
+        duplicated: RegressionMetricValues = RegressionMetricValues.compute(
             np.repeat(y_true, weights), np.repeat(y_pred, weights)
         )
         for metric in RegressionMetric:
@@ -176,10 +178,12 @@ class TestMetrics(unittest.TestCase):
     def test_zero_weight_samples_are_left_out(self) -> None:
         y_true: FloatArray = np.array([1.0, 2.0, 3.0, 0.0])
         y_pred: FloatArray = np.array([1.5, 2.0, 3.0, 100.0])
-        weighted: MetricValues = MetricValues.compute(
+        weighted: RegressionMetricValues = RegressionMetricValues.compute(
             y_true, y_pred, np.array([1.0, 1.0, 1.0, 0.0])
         )
-        self.assertEqual(weighted, MetricValues.compute(y_true[:3], y_pred[:3]))
+        self.assertEqual(
+            weighted, RegressionMetricValues.compute(y_true[:3], y_pred[:3])
+        )
         self.assertIsNotNone(weighted.mape)
 
 
@@ -195,7 +199,7 @@ class TestMetricValidation(unittest.TestCase):
         }
         for message, weights in cases.items():
             with self.subTest(message), self.assertRaisesRegex(ValueError, message):
-                _ = MetricValues.compute(y_true, y_pred, weights)
+                _ = RegressionMetricValues.compute(y_true, y_pred, weights)
 
 
 def _fold_without_test_weight() -> tuple[
@@ -241,15 +245,17 @@ class TestEvaluator(unittest.TestCase):
             splitter=_PREDEFINED_FOLDS,
             sample_weight_scope=SampleWeightScope.TRAINING,
         )
-        report: EvaluationReport[MetricValues] = evaluator.evaluate(
+        report: EvaluationReport[RegressionMetricValues] = evaluator.evaluate(
             RidgeParameters(), X, y, sample_weight=weights, groups=folds
         )
         self.assertEqual(report.model.folds[0].test_metrics.num_samples, 10)
 
     def test_weights_shape_training_and_metrics(self) -> None:
         X, y, weights = _two_regimes()
-        report: EvaluationReport[MetricValues] = RegressionEvaluator().evaluate(
-            LinearRegressionParameters(), X, y, sample_weight=weights
+        report: EvaluationReport[RegressionMetricValues] = (
+            RegressionEvaluator().evaluate(
+                LinearRegressionParameters(), X, y, sample_weight=weights
+            )
         )
         self.assertAlmostEqual(
             report.model.summarize(RegressionMetric.RMSE).mean, 0.0, places=6
@@ -260,7 +266,7 @@ class TestEvaluator(unittest.TestCase):
         evaluator: RegressionEvaluator = RegressionEvaluator(
             sample_weight_scope=SampleWeightScope.TRAINING
         )
-        report: EvaluationReport[MetricValues] = evaluator.evaluate(
+        report: EvaluationReport[RegressionMetricValues] = evaluator.evaluate(
             LinearRegressionParameters(), X, y, sample_weight=weights
         )
         self.assertGreater(report.model.summarize(RegressionMetric.RMSE).mean, 0.1)
@@ -279,11 +285,13 @@ class TestEvaluator(unittest.TestCase):
 
     def test_compare_ranks_on_weighted_metrics(self) -> None:
         X, y, weights = _two_regimes()
-        comparison: ModelComparison[MetricValues] = RegressionEvaluator().compare(
-            {"linear": LinearRegressionParameters(), "ridge": RidgeParameters()},
-            X,
-            y,
-            sample_weight=weights,
+        comparison: ModelComparison[RegressionMetricValues] = (
+            RegressionEvaluator().compare(
+                {"linear": LinearRegressionParameters(), "ridge": RidgeParameters()},
+                X,
+                y,
+                sample_weight=weights,
+            )
         )
         self.assertEqual(comparison.best.name, "linear")
 
@@ -291,18 +299,21 @@ class TestEvaluator(unittest.TestCase):
         X, y = linear_data(num_samples=60)
         processor: RegressionProcessor = LinearRegressionParameters().build_processor()
         processor.fit(X, y)
-        importance: PermutationImportance[MetricValues] = PermutationImportance(
-            RegressionMetric.RMSE
-        )
-        unweighted: FloatArray = importance.compute(processor, X, y).observations
+        importance_calculator: PermutationImportanceCalculator[
+            RegressionMetricValues
+        ] = PermutationImportanceCalculator(RegressionMetric.RMSE)
+        unweighted: FloatArray = importance_calculator.compute(
+            processor, X, y
+        ).observations
         np.testing.assert_allclose(
-            importance.compute(processor, X, y, np.ones(60)).observations,
+            importance_calculator.compute(processor, X, y, np.ones(60)).observations,
             unweighted,
         )
         half: FloatArray = np.concatenate([np.ones(30), np.zeros(30)])
         self.assertFalse(
             np.allclose(
-                importance.compute(processor, X, y, half).observations, unweighted
+                importance_calculator.compute(processor, X, y, half).observations,
+                unweighted,
             )
         )
 

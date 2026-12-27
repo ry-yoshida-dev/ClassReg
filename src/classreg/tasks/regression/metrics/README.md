@@ -8,5 +8,5 @@ Performance metrics computed from true and predicted values. Metrics that cannot
 
 | Component | Description |
 |-----------|-------------|
-| [values.py](./values.py) | `MetricValues`, all metrics for one set of samples. |
+| [values.py](./values.py) | `RegressionMetricValues`, all metrics for one set of samples. |
 | [metric.py](./metric.py) | `RegressionMetric` enum of scalar metrics, with their direction of improvement. |

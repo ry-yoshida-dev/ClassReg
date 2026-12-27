@@ -7,14 +7,14 @@ import numpy as np
 from numpy.typing import NDArray
 from sklearn.metrics import explained_variance_score, r2_score
 
-from classreg.tasks.regression import MetricValues, RegressionMetric
+from classreg.tasks.regression import RegressionMetric, RegressionMetricValues
 
 
-class TestMetricValues(unittest.TestCase):
+class TestRegressionMetricValues(unittest.TestCase):
     def test_hand_computed_values(self) -> None:
         y_true: NDArray[np.float64] = np.array([1.0, 2.0, 3.0, 4.0])
         y_pred: NDArray[np.float64] = np.array([1.0, 3.0, 2.0, 8.0])
-        metrics: MetricValues = MetricValues.compute(y_true, y_pred)
+        metrics: RegressionMetricValues = RegressionMetricValues.compute(y_true, y_pred)
         self.assertEqual(metrics.num_samples, 4)
         self.assertAlmostEqual(metrics.mae, 1.5)
         self.assertAlmostEqual(metrics.mse, 4.5)
@@ -26,7 +26,7 @@ class TestMetricValues(unittest.TestCase):
     def test_agrees_with_sklearn(self) -> None:
         y_true: NDArray[np.float64] = np.array([1.0, 2.0, 3.0, 4.0])
         y_pred: NDArray[np.float64] = np.array([1.1, 2.3, 2.8, 4.4])
-        metrics: MetricValues = MetricValues.compute(y_true, y_pred)
+        metrics: RegressionMetricValues = RegressionMetricValues.compute(y_true, y_pred)
         self.assertAlmostEqual(metrics.r2 or 0.0, r2_score(y_true, y_pred))
         self.assertAlmostEqual(
             metrics.explained_variance or 0.0,
@@ -34,7 +34,7 @@ class TestMetricValues(unittest.TestCase):
         )
 
     def test_constant_targets_leave_r2_undefined(self) -> None:
-        metrics: MetricValues = MetricValues.compute(
+        metrics: RegressionMetricValues = RegressionMetricValues.compute(
             np.array([2.0, 2.0]), np.array([1.0, 3.0])
         )
         self.assertIsNone(metrics.r2)
@@ -42,11 +42,13 @@ class TestMetricValues(unittest.TestCase):
         self.assertAlmostEqual(metrics.mae, 1.0)
 
     def test_single_sample_leaves_r2_undefined(self) -> None:
-        metrics: MetricValues = MetricValues.compute(np.array([2.0]), np.array([1.0]))
+        metrics: RegressionMetricValues = RegressionMetricValues.compute(
+            np.array([2.0]), np.array([1.0])
+        )
         self.assertIsNone(metrics.r2)
 
     def test_zero_target_leaves_mape_undefined(self) -> None:
-        metrics: MetricValues = MetricValues.compute(
+        metrics: RegressionMetricValues = RegressionMetricValues.compute(
             np.array([0.0, 1.0]), np.array([0.1, 1.0])
         )
         self.assertIsNone(metrics.mape)
@@ -54,12 +56,12 @@ class TestMetricValues(unittest.TestCase):
 
     def test_misaligned_inputs_raise(self) -> None:
         with self.assertRaises(ValueError):
-            _ = MetricValues.compute(np.array([1.0, 2.0]), np.array([1.0]))
+            _ = RegressionMetricValues.compute(np.array([1.0, 2.0]), np.array([1.0]))
         with self.assertRaises(ValueError):
-            _ = MetricValues.compute(np.zeros(0), np.zeros(0))
+            _ = RegressionMetricValues.compute(np.zeros(0), np.zeros(0))
 
     def test_every_metric_has_a_getter(self) -> None:
-        metrics: MetricValues = MetricValues.compute(
+        metrics: RegressionMetricValues = RegressionMetricValues.compute(
             np.array([1.0, 2.0]), np.array([1.5, 2.5])
         )
         for metric in RegressionMetric:

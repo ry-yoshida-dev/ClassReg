@@ -20,7 +20,7 @@ from ...evaluation import (
     MetricSummary,
     ModelComparison,
     ModelEvaluation,
-    PermutationImportance,
+    PermutationImportanceCalculator,
     PredefinedSplitter,
     RankedModel,
     RepeatedGroupHoldoutSplitter,
@@ -89,10 +89,10 @@ from .methods import (
 from .methods.trees.criterion import TreeCriterion
 from .metrics import (
     ClassificationMetric,
+    ClassificationMetricValues,
     ClassScoreKind,
     ClassScores,
     ConfusionMatrix,
-    MetricValues,
     PerClassMetrics,
 )
 from .parameter import ClassificationParameters
@@ -117,6 +117,7 @@ __all__ = [
     "ClassificationMethod",
     "ClassificationMethodConfig",
     "ClassificationMetric",
+    "ClassificationMetricValues",
     "ClassificationParameters",
     "ClassificationProcessor",
     "ComplementNaiveBayesParameters",
@@ -154,7 +155,6 @@ __all__ = [
     "LogisticRegressionSolver",
     "MarginClassificationProcessor",
     "MetricSummary",
-    "MetricValues",
     "ModelComparison",
     "ModelEvaluation",
     "MonotonicFeatures",
@@ -167,7 +167,7 @@ __all__ = [
     "PerClassMetrics",
     "PerceptronParameters",
     "PerceptronPenalty",
-    "PermutationImportance",
+    "PermutationImportanceCalculator",
     "PredefinedSplitter",
     "ProbabilisticClassificationProcessor",
     "QuadraticDiscriminantAnalysisParameters",

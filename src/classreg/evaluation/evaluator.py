@@ -17,7 +17,7 @@ from .comparison import ModelComparison
 from .fold import FoldEvaluation
 from .metric_summary import MetricSummary
 from .model_evaluation import ModelEvaluation
-from .permutation_importance import PermutationImportance
+from .permutation_importance_calculator import PermutationImportanceCalculator
 from .protocols import EvaluableParametersLike, EvaluableProcessorLike, MetricLike
 from .ranked_model import RankedModel
 from .report import EvaluationReport
@@ -74,7 +74,7 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         parameters: EvaluableParametersLike[TargetT, MetricsT],
         X: NumericArray,
         y: NDArray[TargetT],
-        importance: PermutationImportance[MetricsT] | None = None,
+        importance_calculator: PermutationImportanceCalculator[MetricsT] | None = None,
         sample_weight: WeightArray | None = None,
         groups: GroupArray | None = None,
     ) -> EvaluationReport[MetricsT]:
@@ -89,7 +89,7 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
             The feature matrix.
         y : NDArray[TargetT]
             The targets.
-        importance : PermutationImportance[MetricsT] | None
+        importance_calculator : PermutationImportanceCalculator[MetricsT] | None
             The permutation importance to measure on each test partition, with
             the model fitted on that fold; None to skip it. Folds where its
             metric is undefined are left out.
@@ -126,11 +126,11 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         splits: tuple[DataSplit, ...] = self._split(dataset, groups)
         self._validate_split_weights(dataset, splits)
         model: ModelEvaluation[MetricsT] = self._evaluate_on_splits(
-            parameters, dataset, splits, importance
+            parameters, dataset, splits, importance_calculator
         )
-        if importance is not None and model.feature_importance is None:
+        if importance_calculator is not None and model.feature_importance is None:
             raise ValueError(
-                f"{importance.metric.value} is undefined in every test partition, so it cannot measure permutation importance"
+                f"{importance_calculator.metric.value} is undefined in every test partition, so it cannot measure permutation importance"
             )
         return EvaluationReport(
             model=model,
@@ -293,10 +293,12 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         parameters: EvaluableParametersLike[TargetT, MetricsT],
         dataset: SupervisedDataset[TargetT],
         splits: tuple[DataSplit, ...],
-        importance: PermutationImportance[MetricsT] | None = None,
+        importance_calculator: PermutationImportanceCalculator[MetricsT] | None = None,
     ) -> ModelEvaluation[MetricsT]:
         folds: tuple[FoldEvaluation[MetricsT], ...] = tuple(
-            self._evaluate_fold(parameters, dataset, split, fold_index, importance)
+            self._evaluate_fold(
+                parameters, dataset, split, fold_index, importance_calculator
+            )
             for fold_index, split in enumerate(splits)
         )
         return ModelEvaluation(method=parameters.build_processor().method, folds=folds)
@@ -307,7 +309,7 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         dataset: SupervisedDataset[TargetT],
         split: DataSplit,
         fold_index: int,
-        importance: PermutationImportance[MetricsT] | None,
+        importance_calculator: PermutationImportanceCalculator[MetricsT] | None,
     ) -> FoldEvaluation[MetricsT]:
         train: SupervisedDataset[TargetT] = dataset.subset(split.train_indices)
         test: SupervisedDataset[TargetT] = dataset.subset(split.test_indices)
@@ -320,9 +322,9 @@ class SupervisedEvaluator[TargetT: np.generic, MetricsT](ABC):
         )
         test_metrics: MetricsT = processor.evaluate(test.X, test.y, test_weight)
         feature_importance: FeatureImportance | None = (
-            importance.compute(processor, test.X, test.y, test_weight)
-            if importance is not None
-            and importance.metric.read_from(test_metrics) is not None
+            importance_calculator.compute(processor, test.X, test.y, test_weight)
+            if importance_calculator is not None
+            and importance_calculator.metric.read_from(test_metrics) is not None
             else None
         )
         return FoldEvaluation(

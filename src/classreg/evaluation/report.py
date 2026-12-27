@@ -45,7 +45,7 @@ class EvaluationReport[MetricsT]:
         importance: FeatureImportance | None = self.model.feature_importance
         if importance is None:
             raise ValueError(
-                "this report has no feature importance; pass importance to evaluate"
+                "this report has no feature importance; pass importance_calculator to evaluate"
             )
         return importance
 

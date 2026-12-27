@@ -12,14 +12,14 @@ from classreg.tasks.classification import (
     ClassificationMethod,
     ClassificationMethodConfig,
     ClassificationMetric,
+    ClassificationMetricValues,
     ClassScoreKind,
     ClassScores,
     EvaluationReport,
     KNearestNeighborsParameters,
     LogisticRegressionParameters,
-    MetricValues,
     ModelComparison,
-    PermutationImportance,
+    PermutationImportanceCalculator,
     RandomForestParameters,
     SampleWeightScope,
     VotingParameters,
@@ -30,7 +30,7 @@ from tests.tasks.classification.helpers import separable_blobs
 from tests.tasks.classification.test_all_processors import ALL_PARAMETERS
 
 
-def _read(metric: ClassificationMetric, metrics: MetricValues) -> float:
+def _read(metric: ClassificationMetric, metrics: ClassificationMetricValues) -> float:
     value: float | None = metric.read_from(metrics)
     assert value is not None
     return value
@@ -85,8 +85,10 @@ class TestMetrics(unittest.TestCase):
     def test_integer_weights_match_duplicated_samples(self) -> None:
         y_true, y_pred, scores = _noisy_predictions()
         weights: NDArray[np.int64] = _integer_weights(40)
-        weighted: MetricValues = MetricValues.compute(y_true, y_pred, scores, weights)
-        duplicated: MetricValues = MetricValues.compute(
+        weighted: ClassificationMetricValues = ClassificationMetricValues.compute(
+            y_true, y_pred, scores, weights
+        )
+        duplicated: ClassificationMetricValues = ClassificationMetricValues.compute(
             np.repeat(y_true, weights),
             np.repeat(y_pred, weights),
             ClassScores(
@@ -110,10 +112,12 @@ class TestMetrics(unittest.TestCase):
 
     def test_counts_stay_counts_of_samples(self) -> None:
         y_true, y_pred, scores = _noisy_predictions()
-        weighted: MetricValues = MetricValues.compute(
+        weighted: ClassificationMetricValues = ClassificationMetricValues.compute(
             y_true, y_pred, scores, _integer_weights(40)
         )
-        unweighted: MetricValues = MetricValues.compute(y_true, y_pred, scores)
+        unweighted: ClassificationMetricValues = ClassificationMetricValues.compute(
+            y_true, y_pred, scores
+        )
         self.assertEqual(weighted.num_samples, 40)
         self.assertEqual(weighted.confusion_matrix, unweighted.confusion_matrix)
         self.assertEqual(
@@ -125,8 +129,10 @@ class TestMetrics(unittest.TestCase):
         y_true, y_pred, scores = _noisy_predictions()
         weights: FloatArray = np.ones(40)
         weights[30:] = 0.0
-        weighted: MetricValues = MetricValues.compute(y_true, y_pred, scores, weights)
-        subset: MetricValues = MetricValues.compute(
+        weighted: ClassificationMetricValues = ClassificationMetricValues.compute(
+            y_true, y_pred, scores, weights
+        )
+        subset: ClassificationMetricValues = ClassificationMetricValues.compute(
             y_true[:30],
             y_pred[:30],
             ClassScores(scores.classes, scores.values[:30], scores.kind),
@@ -140,7 +146,7 @@ class TestMetrics(unittest.TestCase):
     def test_misaligned_weights_are_rejected(self) -> None:
         y_true, y_pred, scores = _noisy_predictions()
         with self.assertRaisesRegex(ValueError, "shape"):
-            _ = MetricValues.compute(y_true, y_pred, scores, np.ones(39))
+            _ = ClassificationMetricValues.compute(y_true, y_pred, scores, np.ones(39))
 
     def test_invalid_weights_are_rejected(self) -> None:
         y_true, y_pred, scores = _noisy_predictions()
@@ -155,13 +161,15 @@ class TestMetrics(unittest.TestCase):
         }
         for message, weights in cases.items():
             with self.subTest(message), self.assertRaisesRegex(ValueError, message):
-                _ = MetricValues.compute(y_true, y_pred, scores, weights)
+                _ = ClassificationMetricValues.compute(y_true, y_pred, scores, weights)
 
     def test_weighted_f1_weights_classes_by_total_weight(self) -> None:
         y_true, y_pred, scores = _noisy_predictions()
         weights: FloatArray = np.ones(y_true.size)
         weights[np.equal(y_true, 0)] = 10.0
-        metrics: MetricValues = MetricValues.compute(y_true, y_pred, scores, weights)
+        metrics: ClassificationMetricValues = ClassificationMetricValues.compute(
+            y_true, y_pred, scores, weights
+        )
         totals: FloatArray = np.array(
             [weights[y_true == label].sum() for label in range(3)]
         )
@@ -170,7 +178,7 @@ class TestMetrics(unittest.TestCase):
             metrics.weighted_f1, float(np.average(f1, weights=totals))
         )
         with self.assertRaisesRegex(ValueError, "positive"):
-            _ = MetricValues.compute(y_true, y_pred, scores, np.zeros(40))
+            _ = ClassificationMetricValues.compute(y_true, y_pred, scores, np.zeros(40))
 
 
 class TestProcessor(unittest.TestCase):
@@ -262,10 +270,10 @@ class TestEvaluator(unittest.TestCase):
     def test_weights_shape_training_and_metrics(self) -> None:
         X, y, weights = _overlapping_classes()
         evaluator: ClassificationEvaluator = ClassificationEvaluator()
-        unweighted: EvaluationReport[MetricValues] = evaluator.evaluate(
+        unweighted: EvaluationReport[ClassificationMetricValues] = evaluator.evaluate(
             LogisticRegressionParameters(), X, y
         )
-        weighted: EvaluationReport[MetricValues] = evaluator.evaluate(
+        weighted: EvaluationReport[ClassificationMetricValues] = evaluator.evaluate(
             LogisticRegressionParameters(), X, y, sample_weight=weights
         )
         metric: ClassificationMetric = ClassificationMetric.ACCURACY
@@ -279,9 +287,11 @@ class TestEvaluator(unittest.TestCase):
         metric: ClassificationMetric = ClassificationMetric.ACCURACY
         scores: dict[SampleWeightScope | None, float] = {}
         for scope in SampleWeightScope:
-            report: EvaluationReport[MetricValues] = ClassificationEvaluator(
-                sample_weight_scope=scope
-            ).evaluate(LogisticRegressionParameters(), X, y, sample_weight=weights)
+            report: EvaluationReport[ClassificationMetricValues] = (
+                ClassificationEvaluator(sample_weight_scope=scope).evaluate(
+                    LogisticRegressionParameters(), X, y, sample_weight=weights
+                )
+            )
             scores[scope] = report.model.summarize(metric).mean
         scores[None] = (
             ClassificationEvaluator()
@@ -306,22 +316,28 @@ class TestEvaluator(unittest.TestCase):
 
     def test_compare_and_importance_accept_weights(self) -> None:
         X, y, weights = _overlapping_classes()
-        comparison: ModelComparison[MetricValues] = ClassificationEvaluator().compare(
-            {
-                "logistic": LogisticRegressionParameters(),
-                "forest": RandomForestParameters(n_estimators=10),
-            },
-            X,
-            y,
-            sample_weight=weights,
+        comparison: ModelComparison[ClassificationMetricValues] = (
+            ClassificationEvaluator().compare(
+                {
+                    "logistic": LogisticRegressionParameters(),
+                    "forest": RandomForestParameters(n_estimators=10),
+                },
+                X,
+                y,
+                sample_weight=weights,
+            )
         )
         self.assertEqual(len(comparison.ranking), 2)
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator().evaluate(
-            LogisticRegressionParameters(),
-            X,
-            y,
-            importance=PermutationImportance(ClassificationMetric.ACCURACY),
-            sample_weight=weights,
+        report: EvaluationReport[ClassificationMetricValues] = (
+            ClassificationEvaluator().evaluate(
+                LogisticRegressionParameters(),
+                X,
+                y,
+                importance_calculator=PermutationImportanceCalculator(
+                    ClassificationMetric.ACCURACY
+                ),
+                sample_weight=weights,
+            )
         )
         self.assertIsNotNone(report.model.feature_importance)
 

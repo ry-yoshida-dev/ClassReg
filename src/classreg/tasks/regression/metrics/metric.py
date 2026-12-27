@@ -4,7 +4,7 @@ from enum import Enum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .values import MetricValues
+    from .values import RegressionMetricValues
 
 
 class RegressionMetric(Enum):
@@ -58,13 +58,13 @@ class RegressionMetric(Enum):
             case _:
                 return False
 
-    def read_from(self, metrics: MetricValues) -> float | None:
+    def read_from(self, metrics: RegressionMetricValues) -> float | None:
         """
         Read the value of this metric.
 
         Parameters
         ----------
-        metrics : MetricValues
+        metrics : RegressionMetricValues
             The metrics to read from.
 
         Returns

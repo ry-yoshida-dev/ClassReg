@@ -9,6 +9,7 @@ from array_type import IndexArray, NumericArray
 from classreg.tasks.classification import (
     ClassificationEvaluator,
     ClassificationMetric,
+    ClassificationMetricValues,
     ConfusionMatrix,
     DecisionTreeParameters,
     EvaluationPartition,
@@ -16,7 +17,6 @@ from classreg.tasks.classification import (
     KNearestNeighborsParameters,
     LogisticRegressionParameters,
     MetricSummary,
-    MetricValues,
     ModelEvaluation,
     RandomForestParameters,
     SplitterConfig,
@@ -36,8 +36,8 @@ from tests.tasks.classification.helpers import (
 class TestEvaluate(unittest.TestCase):
     def test_separable_data_beats_baseline(self) -> None:
         X, y = separable_blobs()
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator().evaluate(
-            LogisticRegressionParameters(), X, y
+        report: EvaluationReport[ClassificationMetricValues] = (
+            ClassificationEvaluator().evaluate(LogisticRegressionParameters(), X, y)
         )
         self.assertEqual(len(report.model.folds), 5)
         self.assertEqual(
@@ -52,8 +52,10 @@ class TestEvaluate(unittest.TestCase):
 
     def test_noise_does_not_beat_baseline_accuracy(self) -> None:
         X, y = noise_features()
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator().evaluate(
-            RandomForestParameters(n_estimators=20), X, y
+        report: EvaluationReport[ClassificationMetricValues] = (
+            ClassificationEvaluator().evaluate(
+                RandomForestParameters(n_estimators=20), X, y
+            )
         )
         self.assertLessEqual(
             report.get_baseline_improvement(ClassificationMetric.ACCURACY), 0.0
@@ -61,7 +63,7 @@ class TestEvaluate(unittest.TestCase):
 
     def test_overfitting_shows_as_train_test_gap(self) -> None:
         X, y = noise_features()
-        model: ModelEvaluation[MetricValues] = (
+        model: ModelEvaluation[ClassificationMetricValues] = (
             ClassificationEvaluator(is_baseline_evaluated=False)
             .evaluate(DecisionTreeParameters(), X, y)
             .model
@@ -87,10 +89,10 @@ class TestEvaluate(unittest.TestCase):
             splitter=SplitterConfig.from_splitter(splitter),
             is_baseline_evaluated=False,
         )
-        clean: EvaluationReport[MetricValues] = evaluator.evaluate(
+        clean: EvaluationReport[ClassificationMetricValues] = evaluator.evaluate(
             KNearestNeighborsParameters(), X, y
         )
-        perturbed: EvaluationReport[MetricValues] = evaluator.evaluate(
+        perturbed: EvaluationReport[ClassificationMetricValues] = evaluator.evaluate(
             KNearestNeighborsParameters(), X_with_test_outlier, y
         )
         self.assertEqual(
@@ -101,18 +103,18 @@ class TestEvaluate(unittest.TestCase):
     def test_is_reproducible(self) -> None:
         X, y = noise_features()
         evaluator: ClassificationEvaluator = ClassificationEvaluator()
-        first: EvaluationReport[MetricValues] = evaluator.evaluate(
+        first: EvaluationReport[ClassificationMetricValues] = evaluator.evaluate(
             RandomForestParameters(n_estimators=5), X, y
         )
-        second: EvaluationReport[MetricValues] = evaluator.evaluate(
+        second: EvaluationReport[ClassificationMetricValues] = evaluator.evaluate(
             RandomForestParameters(n_estimators=5), X, y
         )
         self.assertEqual(first, second)
 
     def test_margin_classifier_has_no_log_loss(self) -> None:
         X, y = separable_blobs()
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator().evaluate(
-            SVCParameters(), X, y
+        report: EvaluationReport[ClassificationMetricValues] = (
+            ClassificationEvaluator().evaluate(SVCParameters(), X, y)
         )
         self.assertFalse(report.model.is_defined(ClassificationMetric.LOG_LOSS))
         self.assertTrue(report.model.is_defined(ClassificationMetric.ROC_AUC))
@@ -123,7 +125,7 @@ class TestEvaluate(unittest.TestCase):
 
     def test_no_baseline(self) -> None:
         X, y = separable_blobs()
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator(
+        report: EvaluationReport[ClassificationMetricValues] = ClassificationEvaluator(
             is_baseline_evaluated=False
         ).evaluate(LogisticRegressionParameters(), X, y)
         self.assertIsNone(report.baseline)
@@ -132,8 +134,8 @@ class TestEvaluate(unittest.TestCase):
 
     def test_combined_confusion_matrix_counts_all_test_samples(self) -> None:
         X, y = separable_blobs()
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator().evaluate(
-            LogisticRegressionParameters(), X, y
+        report: EvaluationReport[ClassificationMetricValues] = (
+            ClassificationEvaluator().evaluate(LogisticRegressionParameters(), X, y)
         )
         matrix: ConfusionMatrix = ClassificationEvaluator.combine_confusion_matrices(
             report.model
@@ -143,7 +145,7 @@ class TestEvaluate(unittest.TestCase):
 
     def test_holdout_has_unknown_variability(self) -> None:
         X, y = separable_blobs()
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator(
+        report: EvaluationReport[ClassificationMetricValues] = ClassificationEvaluator(
             splitter=SplitterConfig(SplitterMethod.STRATIFIED_HOLDOUT)
         ).evaluate(LogisticRegressionParameters(), X, y)
         summary: MetricSummary = report.model.summarize(ClassificationMetric.ACCURACY)
@@ -171,7 +173,7 @@ class TestEvaluate(unittest.TestCase):
     def test_group_splitter(self) -> None:
         X, y = separable_blobs(num_samples_per_class=20)
         groups: GroupArray = np.arange(y.size) % 12
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator(
+        report: EvaluationReport[ClassificationMetricValues] = ClassificationEvaluator(
             splitter=SplitterConfig(
                 SplitterMethod.STRATIFIED_GROUP_K_FOLD, {"n_splits": 3}
             )
@@ -180,14 +182,14 @@ class TestEvaluate(unittest.TestCase):
 
     def test_leave_one_group_out(self) -> None:
         X, y = separable_blobs(num_samples_per_class=20)
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator(
+        report: EvaluationReport[ClassificationMetricValues] = ClassificationEvaluator(
             splitter=SplitterConfig(SplitterMethod.LEAVE_ONE_GROUP_OUT)
         ).evaluate(LogisticRegressionParameters(), X, y, groups=np.arange(y.size) % 6)
         self.assertEqual(len(report.model.folds), 6)
 
     def test_repeated_splitter_reports_every_fold(self) -> None:
         X, y = separable_blobs()
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator(
+        report: EvaluationReport[ClassificationMetricValues] = ClassificationEvaluator(
             splitter=SplitterConfig(
                 SplitterMethod.REPEATED_STRATIFIED_K_FOLD,
                 {"n_splits": 3, "n_repeats": 2},
@@ -218,7 +220,7 @@ class TestEvaluate(unittest.TestCase):
 
     def test_baseline_improvement_needs_shared_folds(self) -> None:
         X, y, test_folds = single_class_test_folds()
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator(
+        report: EvaluationReport[ClassificationMetricValues] = ClassificationEvaluator(
             splitter=PREDEFINED_FOLDS
         ).evaluate(KNearestNeighborsParameters(n_neighbors=1), X, y, groups=test_folds)
         self.assertEqual(

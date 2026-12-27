@@ -9,6 +9,7 @@ from sklearn.exceptions import NotFittedError
 from classreg.tasks.classification import (
     AdaBoostParameters,
     ClassificationMethod,
+    ClassificationMetricValues,
     ClassificationParameters,
     DecisionTreeParameters,
     ExtraTreesParameters,
@@ -20,7 +21,6 @@ from classreg.tasks.classification import (
     LinearSVCParameters,
     LogisticRegressionParameters,
     MarginClassificationProcessor,
-    MetricValues,
     MultilayerPerceptronParameters,
     ProbabilisticClassificationProcessor,
     QuadraticDiscriminantAnalysisParameters,
@@ -60,7 +60,7 @@ class TestAllProcessors(unittest.TestCase):
                 processor.fit(X, y)
                 self.assertEqual(processor.classes.tolist(), [0, 1, 2])
                 self.assertEqual(processor.predict(X).tolist(), y.tolist())
-                metrics: MetricValues = processor.evaluate(X, y)
+                metrics: ClassificationMetricValues = processor.evaluate(X, y)
                 self.assertEqual(metrics.accuracy, 1.0)
                 self.assertEqual(metrics.roc_auc, 1.0)
 
