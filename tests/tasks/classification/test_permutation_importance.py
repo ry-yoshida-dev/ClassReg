@@ -9,12 +9,12 @@ from numpy.typing import NDArray
 from classreg.tasks.classification import (
     ClassificationEvaluator,
     ClassificationMetric,
+    ClassificationMetricValues,
     EvaluationReport,
     FeatureImportance,
     LinearSVCParameters,
     LogisticRegressionParameters,
-    MetricValues,
-    PermutationImportance,
+    PermutationImportanceCalculator,
 )
 from classreg.tasks.classification.types import GroupArray
 from tests.tasks.classification.helpers import (
@@ -34,11 +34,15 @@ def _one_informative_feature() -> tuple[NumericArray, NDArray[np.int64]]:
 class TestClassificationPermutationImportance(unittest.TestCase):
     def test_finds_the_informative_feature(self) -> None:
         X, y = _one_informative_feature()
-        report: EvaluationReport[MetricValues] = ClassificationEvaluator().evaluate(
-            LogisticRegressionParameters(),
-            X,
-            y,
-            importance=PermutationImportance(ClassificationMetric.ROC_AUC),
+        report: EvaluationReport[ClassificationMetricValues] = (
+            ClassificationEvaluator().evaluate(
+                LogisticRegressionParameters(),
+                X,
+                y,
+                importance_calculator=PermutationImportanceCalculator(
+                    ClassificationMetric.ROC_AUC
+                ),
+            )
         )
         importance: FeatureImportance = report.get_feature_importance()
         self.assertEqual(importance.get_ranking()[0], "x1")
@@ -51,7 +55,9 @@ class TestClassificationPermutationImportance(unittest.TestCase):
                 LinearSVCParameters(),
                 X,
                 y,
-                importance=PermutationImportance(ClassificationMetric.LOG_LOSS),
+                importance_calculator=PermutationImportanceCalculator(
+                    ClassificationMetric.LOG_LOSS
+                ),
             )
 
     def test_skips_folds_where_metric_is_undefined(self) -> None:
@@ -59,11 +65,13 @@ class TestClassificationPermutationImportance(unittest.TestCase):
         evaluator: ClassificationEvaluator = ClassificationEvaluator(
             splitter=PREDEFINED_FOLDS, is_baseline_evaluated=False
         )
-        report: EvaluationReport[MetricValues] = evaluator.evaluate(
+        report: EvaluationReport[ClassificationMetricValues] = evaluator.evaluate(
             LogisticRegressionParameters(),
             X,
             y,
-            importance=PermutationImportance(ClassificationMetric.ROC_AUC, n_repeats=3),
+            importance_calculator=PermutationImportanceCalculator(
+                ClassificationMetric.ROC_AUC, n_repeats=3
+            ),
             groups=test_folds,
         )
         self.assertIsNone(report.model.folds[0].feature_importance)
@@ -76,11 +84,13 @@ class TestClassificationPermutationImportance(unittest.TestCase):
         evaluator: ClassificationEvaluator = ClassificationEvaluator(
             splitter=PREDEFINED_FOLDS, is_baseline_evaluated=False
         )
-        report: EvaluationReport[MetricValues] = evaluator.evaluate(
+        report: EvaluationReport[ClassificationMetricValues] = evaluator.evaluate(
             LogisticRegressionParameters(),
             X,
             y,
-            importance=PermutationImportance(ClassificationMetric.ROC_AUC),
+            importance_calculator=PermutationImportanceCalculator(
+                ClassificationMetric.ROC_AUC
+            ),
             groups=only_first,
         )
         self.assertIsNone(report.model.feature_importance)

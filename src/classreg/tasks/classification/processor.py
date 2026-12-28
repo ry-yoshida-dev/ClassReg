@@ -8,11 +8,11 @@ import numpy as np
 from array_type import FloatArray, NumericArray
 from sklearn.exceptions import NotFittedError
 
-from ...hyperparameters.monotonicity import MonotonicFeaturesBinding
+from ...hyperparameters.monotonicity import MonotonicFeaturesBinder
 from ...sample_weight.router import SampleWeightRouter
 from .dataset import ClassificationDataset
 from .method import ClassificationMethod
-from .metrics import ClassScoreKind, ClassScores, MetricValues
+from .metrics import ClassificationMetricValues, ClassScoreKind, ClassScores
 from .types import LabelArray, WeightArray
 
 
@@ -34,7 +34,7 @@ class ClassificationProcessor(ABC):
 
     method: ClassificationMethod
     _fitted_classes: LabelArray | None = field(default=None, init=False, repr=False)
-    _monotonic_binding: MonotonicFeaturesBinding | None = field(
+    _monotonic_binder: MonotonicFeaturesBinder | None = field(
         default=None, init=False, repr=False
     )
 
@@ -82,12 +82,12 @@ class ClassificationProcessor(ABC):
             raise ValueError(
                 f"y must contain at least 2 classes, got {weighted_classes.size}"
             )
-        if self._monotonic_binding is None:
-            self._monotonic_binding = MonotonicFeaturesBinding.find(
+        if self._monotonic_binder is None:
+            self._monotonic_binder = MonotonicFeaturesBinder.find(
                 self.underlying_estimator
             )
         n_features: int = cast(tuple[int, int], dataset.X.shape)[1]
-        self._monotonic_binding.apply(self.underlying_estimator, n_features)
+        self._monotonic_binder.apply(self.underlying_estimator, n_features)
         SampleWeightRouter.fit(
             self.underlying_estimator, dataset.X, dataset.y, dataset.sample_weight
         )
@@ -217,7 +217,7 @@ class ClassificationProcessor(ABC):
         X: NumericArray,
         y: LabelArray,
         sample_weight: WeightArray | None = None,
-    ) -> MetricValues:
+    ) -> ClassificationMetricValues:
         """
         Measure the performance of the fitted classifier on labeled data.
 
@@ -234,7 +234,7 @@ class ClassificationProcessor(ABC):
 
         Returns
         -------
-        MetricValues
+        ClassificationMetricValues
             The performance metrics.
 
         Raises
@@ -251,7 +251,7 @@ class ClassificationProcessor(ABC):
         dataset: ClassificationDataset = ClassificationDataset(
             X=X, y=y, sample_weight=sample_weight
         )
-        return MetricValues.compute(
+        return ClassificationMetricValues.compute(
             y_true=dataset.y,
             y_pred=self.predict(dataset.X),
             scores=self._compute_class_scores(dataset.X),

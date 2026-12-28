@@ -25,13 +25,13 @@ from classreg.tasks.regression import (
     LassoParameters,
     LinearRegressionParameters,
     LinearSVRParameters,
-    MetricValues,
     MultilayerPerceptronParameters,
     MultilayerPerceptronSolver,
     PoissonParameters,
     QuantileParameters,
     RandomForestParameters,
     RegressionMethod,
+    RegressionMetricValues,
     RegressionParameters,
     RegressionProcessor,
     RidgeParameters,
@@ -72,7 +72,7 @@ class TestAllProcessors(unittest.TestCase):
                 processor: RegressionProcessor = parameters.build_processor()
                 processor.fit(X, y)
                 self.assertEqual(processor.predict(X).shape, y.shape)
-                metrics: MetricValues = processor.evaluate(X, y)
+                metrics: RegressionMetricValues = processor.evaluate(X, y)
                 assert metrics.r2 is not None
                 self.assertGreater(metrics.r2, 0.85)
 
@@ -116,7 +116,7 @@ class TestAllProcessors(unittest.TestCase):
                     alpha=0.01, solver=solver
                 ).build_processor()
                 processor.fit(X, rates)
-                metrics: MetricValues = processor.evaluate(X, rates)
+                metrics: RegressionMetricValues = processor.evaluate(X, rates)
                 assert metrics.r2 is not None
                 self.assertGreater(metrics.r2, 0.95)
 
@@ -141,7 +141,7 @@ class TestAllProcessors(unittest.TestCase):
         corrupted[:5] += 100.0
         processor: RegressionProcessor = HuberParameters().build_processor()
         processor.fit(X, corrupted)
-        metrics: MetricValues = processor.evaluate(X, y)
+        metrics: RegressionMetricValues = processor.evaluate(X, y)
         assert metrics.r2 is not None
         self.assertGreater(metrics.r2, 0.95)
 
@@ -157,7 +157,7 @@ class TestAllProcessors(unittest.TestCase):
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore", ConvergenceWarning)
                     processor.fit(X, y)
-                metrics: MetricValues = processor.evaluate(X, y)
+                metrics: RegressionMetricValues = processor.evaluate(X, y)
                 assert metrics.r2 is not None
                 self.assertGreater(metrics.r2, 0.85)
 
@@ -169,7 +169,7 @@ class TestAllProcessors(unittest.TestCase):
                     loss=loss, alpha=0.5
                 ).build_processor()
                 processor.fit(X, y)
-                metrics: MetricValues = processor.evaluate(X, y)
+                metrics: RegressionMetricValues = processor.evaluate(X, y)
                 assert metrics.r2 is not None
                 self.assertGreater(metrics.r2, 0.85)
 

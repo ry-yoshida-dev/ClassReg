@@ -17,7 +17,7 @@ from ...evaluation import (
     MetricSummary,
     ModelComparison,
     ModelEvaluation,
-    PermutationImportance,
+    PermutationImportanceCalculator,
     PredefinedSplitter,
     RankedModel,
     RepeatedGroupHoldoutSplitter,
@@ -95,7 +95,7 @@ from .methods import (
     VotingParameters,
 )
 from .methods.trees.criterion import TreeCriterion
-from .metrics import MetricValues, RegressionMetric
+from .metrics import RegressionMetric, RegressionMetricValues
 from .parameter import RegressionParameters
 from .processor import RegressionProcessor
 from .protocol import RegressorLike
@@ -153,7 +153,6 @@ __all__ = [
     "LinearSVRLoss",
     "LinearSVRParameters",
     "MetricSummary",
-    "MetricValues",
     "ModelComparison",
     "ModelEvaluation",
     "MonotonicFeatures",
@@ -163,7 +162,7 @@ __all__ = [
     "NuSVRParameters",
     "OrthogonalMatchingPursuitParameters",
     "PartialLeastSquaresParameters",
-    "PermutationImportance",
+    "PermutationImportanceCalculator",
     "PoissonParameters",
     "PredefinedSplitter",
     "QuantileParameters",
@@ -176,6 +175,7 @@ __all__ = [
     "RegressionMethod",
     "RegressionMethodConfig",
     "RegressionMetric",
+    "RegressionMetricValues",
     "RegressionParameters",
     "RegressionProcessor",
     "RegressorLike",

@@ -14,7 +14,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer = "2026-12-21T00:13:45.817157Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -115,7 +115,7 @@ wheels = [
 
 [[package]]
 name = "classreg"
-version = "0.3.1"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
@@ -145,7 +145,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "array-type", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
-    { name = "data-scaler", specifier = ">=0.1.1", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "data-scaler", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "data-splitter", specifier = ">=0.1.1", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "dataclass-initializer", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "numpy", specifier = ">=2.2" },

@@ -15,7 +15,7 @@ from .protocols import EvaluableProcessorLike, MetricLike
 
 
 @dataclass(frozen=True)
-class PermutationImportance[MetricsT]:
+class PermutationImportanceCalculator[MetricsT]:
     """
     How much a metric worsens when the values of one feature are shuffled.
 

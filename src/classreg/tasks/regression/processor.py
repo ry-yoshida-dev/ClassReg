@@ -7,11 +7,11 @@ import numpy as np
 from array_type import FloatArray, NumericArray
 from sklearn.exceptions import NotFittedError
 
-from ...hyperparameters.monotonicity import MonotonicFeaturesBinding
+from ...hyperparameters.monotonicity import MonotonicFeaturesBinder
 from ...sample_weight.router import SampleWeightRouter
 from .dataset import RegressionDataset
 from .method import RegressionMethod
-from .metrics import MetricValues
+from .metrics import RegressionMetricValues
 from .protocol import RegressorLike
 from .types import TargetArray, WeightArray
 
@@ -32,7 +32,7 @@ class RegressionProcessor:
     method: RegressionMethod
     estimator: RegressorLike
     _is_fitted: bool = field(default=False, init=False, repr=False)
-    _monotonic_binding: MonotonicFeaturesBinding | None = field(
+    _monotonic_binder: MonotonicFeaturesBinder | None = field(
         default=None, init=False, repr=False
     )
 
@@ -68,10 +68,10 @@ class RegressionProcessor:
         dataset: RegressionDataset = RegressionDataset(
             X=X, y=y, sample_weight=sample_weight
         )
-        if self._monotonic_binding is None:
-            self._monotonic_binding = MonotonicFeaturesBinding.find(self.estimator)
+        if self._monotonic_binder is None:
+            self._monotonic_binder = MonotonicFeaturesBinder.find(self.estimator)
         n_features: int = cast(tuple[int, int], dataset.X.shape)[1]
-        self._monotonic_binding.apply(self.estimator, n_features)
+        self._monotonic_binder.apply(self.estimator, n_features)
         SampleWeightRouter.fit(
             self.estimator, dataset.X, dataset.y, dataset.sample_weight
         )
@@ -150,7 +150,7 @@ class RegressionProcessor:
         X: NumericArray,
         y: TargetArray,
         sample_weight: WeightArray | None = None,
-    ) -> MetricValues:
+    ) -> RegressionMetricValues:
         """
         Measure the performance of the fitted regressor on labeled data.
 
@@ -167,7 +167,7 @@ class RegressionProcessor:
 
         Returns
         -------
-        MetricValues
+        RegressionMetricValues
             The performance metrics.
 
         Raises
@@ -182,7 +182,7 @@ class RegressionProcessor:
         dataset: RegressionDataset = RegressionDataset(
             X=X, y=y, sample_weight=sample_weight
         )
-        return MetricValues.compute(
+        return RegressionMetricValues.compute(
             y_true=dataset.y,
             y_pred=self.predict(dataset.X),
             sample_weight=dataset.sample_weight,

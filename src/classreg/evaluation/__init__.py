@@ -24,7 +24,7 @@ from .fold import FoldEvaluation
 from .metric_summary import MetricSummary
 from .model_evaluation import ModelEvaluation
 from .partition import EvaluationPartition
-from .permutation_importance import PermutationImportance
+from .permutation_importance_calculator import PermutationImportanceCalculator
 from .protocols import (
     EvaluableParametersLike,
     EvaluableProcessorLike,
@@ -56,7 +56,7 @@ __all__ = [
     "MetricSummary",
     "ModelComparison",
     "ModelEvaluation",
-    "PermutationImportance",
+    "PermutationImportanceCalculator",
     "PredefinedSplitter",
     "RankedModel",
     "RepeatedGroupHoldoutSplitter",

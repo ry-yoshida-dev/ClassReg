@@ -12,7 +12,7 @@ Unit tests for the `classreg.tasks.classification` package: data validation, met
 | [`test_dataset.py`](test_dataset.py) | `ClassificationDataset` validation and subsetting. |
 | [`test_class_scores.py`](test_class_scores.py) | `ClassScores` lookups and immutability. |
 | [`test_confusion_matrix.py`](test_confusion_matrix.py) | `ConfusionMatrix` counting, combining, lookups, equality, and hashing. |
-| [`test_metric_values.py`](test_metric_values.py) | `MetricValues` checked against scikit-learn, including undefined metrics. |
+| [`test_metric_values.py`](test_metric_values.py) | `ClassificationMetricValues` checked against scikit-learn, including undefined metrics. |
 | [`test_parameter_validation.py`](test_parameter_validation.py) | Parameter range, NaN, and integer validation. |
 | [`test_parameter_forwarding.py`](test_parameter_forwarding.py) | Forwarding of parameters to estimators. |
 | [`test_monotonic_constraints.py`](test_monotonic_constraints.py) | Monotonic constraints on logistic regression and tree models, and `SignConstrainedLogisticRegression` against scikit-learn. |

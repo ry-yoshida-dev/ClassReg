@@ -16,13 +16,13 @@ class _ParameterizedEstimator(Protocol):
 
 
 @dataclass(frozen=True)
-class MonotonicFeaturesBinding:
+class MonotonicFeaturesBinder:
     """
-    Monotonic features given to an estimator, expanded once the feature count is known.
+    Binds monotonic features to an estimator, expanding them once the feature count is known.
 
     scikit-learn needs one constraint per feature, which is known only when
     fitting. Parameters therefore pass ``MonotonicFeatures`` as
-    ``monotonic_cst``; the binding finds them anywhere in the estimator's
+    ``monotonic_cst``; the binder finds them anywhere in the estimator's
     parameters, including inside pipelines and ensembles, and replaces them
     with per-feature constraints before each fit.
 
@@ -35,7 +35,7 @@ class MonotonicFeaturesBinding:
     parameters: dict[str, MonotonicFeatures]
 
     @classmethod
-    def find(cls, estimator: object) -> MonotonicFeaturesBinding:
+    def find(cls, estimator: object) -> MonotonicFeaturesBinder:
         """
         Collect the monotonic features in an estimator's parameters.
 
@@ -46,8 +46,8 @@ class MonotonicFeaturesBinding:
 
         Returns
         -------
-        MonotonicFeaturesBinding
-            The binding; empty when no parameter holds monotonic features.
+        MonotonicFeaturesBinder
+            The binder; empty when no parameter holds monotonic features.
         """
         if not isinstance(estimator, _ParameterizedEstimator):
             return cls(parameters={})
@@ -67,7 +67,7 @@ class MonotonicFeaturesBinding:
         Parameters
         ----------
         estimator : object
-            The estimator the binding was found in.
+            The estimator the binder was built from.
         n_features : int
             Number of columns of the training features.
 

@@ -60,11 +60,11 @@ class TestPackageLayout(unittest.TestCase):
         rng: np.random.Generator = np.random.default_rng(0)
         X: NDArray[np.float64] = rng.standard_normal((40, 2))
         y: NDArray[np.int64] = np.array([0, 1] * 20, dtype=np.int64)
-        report: classification.EvaluationReport[classification.MetricValues] = (
-            classification.ClassificationEvaluator(
-                splitter=classreg.SplitterConfig(classreg.SplitterMethod.HOLDOUT)
-            ).evaluate(classification.LogisticRegressionParameters(), X, y)
-        )
+        report: classification.EvaluationReport[
+            classification.ClassificationMetricValues
+        ] = classification.ClassificationEvaluator(
+            splitter=classreg.SplitterConfig(classreg.SplitterMethod.HOLDOUT)
+        ).evaluate(classification.LogisticRegressionParameters(), X, y)
         self.assertEqual(len(report.model.folds), 1)
 
     def test_reports_list_only_their_own_metrics(self) -> None:

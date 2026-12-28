@@ -20,7 +20,7 @@ from ..types import TargetArray, WeightArray
 
 
 @dataclass(frozen=True)
-class MetricValues:
+class RegressionMetricValues:
     """
     Performance of a regressor on one set of samples.
 
@@ -65,7 +65,7 @@ class MetricValues:
         y_true: TargetArray,
         y_pred: FloatArray,
         sample_weight: WeightArray | None = None,
-    ) -> MetricValues:
+    ) -> RegressionMetricValues:
         """
         Compute all metrics from true and predicted values.
 
@@ -81,7 +81,7 @@ class MetricValues:
 
         Returns
         -------
-        MetricValues
+        RegressionMetricValues
             The computed metrics.
 
         Raises

@@ -16,12 +16,12 @@ from ...evaluation import (
 from .dataset import RegressionDataset
 from .method import RegressionMethod
 from .method_config import RegressionMethodConfig
-from .metrics import MetricValues, RegressionMetric
+from .metrics import RegressionMetric, RegressionMetricValues
 from .types import TargetArray, TargetScalar, WeightArray
 
 
 @dataclass(frozen=True)
-class RegressionEvaluator(SupervisedEvaluator[TargetScalar, MetricValues]):
+class RegressionEvaluator(SupervisedEvaluator[TargetScalar, RegressionMetricValues]):
     """
     Evaluator with shuffled k-fold splits and a mean baseline by default.
 
@@ -47,25 +47,27 @@ class RegressionEvaluator(SupervisedEvaluator[TargetScalar, MetricValues]):
     @override
     def compare(
         self,
-        candidates: Mapping[str, EvaluableParametersLike[TargetScalar, MetricValues]],
+        candidates: Mapping[
+            str, EvaluableParametersLike[TargetScalar, RegressionMetricValues]
+        ],
         X: NumericArray,
         y: TargetArray,
-        metric: MetricLike[MetricValues] = RegressionMetric.RMSE,
+        metric: MetricLike[RegressionMetricValues] = RegressionMetric.RMSE,
         sample_weight: WeightArray | None = None,
         groups: GroupArray | None = None,
-    ) -> ModelComparison[MetricValues]:
+    ) -> ModelComparison[RegressionMetricValues]:
         """
         Rank model configurations evaluated on identical splits.
 
         Parameters
         ----------
-        candidates : Mapping[str, EvaluableParametersLike[TargetScalar, MetricValues]]
+        candidates : Mapping[str, EvaluableParametersLike[TargetScalar, RegressionMetricValues]]
             The model configurations by name.
         X : NumericArray
             The feature matrix.
         y : TargetArray
             The target values.
-        metric : MetricLike[MetricValues]
+        metric : MetricLike[RegressionMetricValues]
             The metric to rank by, using its mean over the test partitions.
         sample_weight : WeightArray | None
             Non-negative per-sample weights, applied as sample_weight_scope
@@ -77,7 +79,7 @@ class RegressionEvaluator(SupervisedEvaluator[TargetScalar, MetricValues]):
 
         Returns
         -------
-        ModelComparison[MetricValues]
+        ModelComparison[RegressionMetricValues]
             The candidates, best first.
         """
         return super().compare(candidates, X, y, metric, sample_weight, groups)
@@ -89,5 +91,5 @@ class RegressionEvaluator(SupervisedEvaluator[TargetScalar, MetricValues]):
         return RegressionDataset(X=X, y=y, sample_weight=sample_weight)
 
     @override
-    def _list_metrics(self) -> tuple[MetricLike[MetricValues], ...]:
+    def _list_metrics(self) -> tuple[MetricLike[RegressionMetricValues], ...]:
         return tuple(RegressionMetric)

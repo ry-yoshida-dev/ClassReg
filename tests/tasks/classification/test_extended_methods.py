@@ -17,6 +17,7 @@ from classreg.tasks.classification import (
     ClassificationEvaluator,
     ClassificationMethod,
     ClassificationMethodConfig,
+    ClassificationMetricValues,
     ClassificationParameters,
     ClassificationProcessor,
     ClassScoreKind,
@@ -25,7 +26,6 @@ from classreg.tasks.classification import (
     GaussianProcessKernel,
     GaussianProcessParameters,
     MarginClassificationProcessor,
-    MetricValues,
     MultinomialNaiveBayesParameters,
     NearestCentroidParameters,
     NuSVCParameters,
@@ -100,7 +100,7 @@ class TestExtendedMethods(unittest.TestCase):
             with self.subTest(parameters=type(parameters).__name__):
                 processor: ClassificationProcessor = parameters.build_processor()
                 processor.fit(X, y)
-                metrics: MetricValues = processor.evaluate(X, y)
+                metrics: ClassificationMetricValues = processor.evaluate(X, y)
                 self.assertEqual(metrics.accuracy, 1.0)
                 self.assertEqual(metrics.roc_auc, 1.0)
 
@@ -116,7 +116,7 @@ class TestExtendedMethods(unittest.TestCase):
                 )
                 self.assertIs(processor.score_kind, expected)
                 processor.fit(X, y)
-                metrics: MetricValues = processor.evaluate(X, y)
+                metrics: ClassificationMetricValues = processor.evaluate(X, y)
                 if expected is ClassScoreKind.MARGIN:
                     self.assertIsNone(metrics.log_loss)
                 else:

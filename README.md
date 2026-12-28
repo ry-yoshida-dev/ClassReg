@@ -115,7 +115,7 @@ Measure which features the model relies on, on the test partition of each fold:
 
 ```python
 from classreg.tasks.regression import (
-    PermutationImportance,
+    PermutationImportanceCalculator,
     RandomForestParameters,
     RegressionEvaluator,
     RegressionMetric,
@@ -125,7 +125,9 @@ report = RegressionEvaluator().evaluate(
     RandomForestParameters(),
     X,
     y,
-    importance=PermutationImportance(RegressionMetric.R2, feature_names=names),
+    importance_calculator=PermutationImportanceCalculator(
+        RegressionMetric.R2, feature_names=names
+    ),
 )
 print(report.format_table())
 print(report.get_feature_importance().format_table())

@@ -11,10 +11,10 @@ from classreg.tasks.regression import (
     EvaluationReport,
     FeatureImportance,
     LinearRegressionParameters,
-    MetricValues,
-    PermutationImportance,
+    PermutationImportanceCalculator,
     RegressionEvaluator,
     RegressionMetric,
+    RegressionMetricValues,
     RegressionProcessor,
     SplitterConfig,
     SplitterMethod,
@@ -34,7 +34,7 @@ def _fitted_linear_model() -> tuple[
 class TestPermutationImportanceOnProcessor(unittest.TestCase):
     def test_ranks_features_by_their_coefficient(self) -> None:
         processor, X, y = _fitted_linear_model()
-        importance: FeatureImportance = PermutationImportance(
+        importance: FeatureImportance = PermutationImportanceCalculator(
             RegressionMetric.R2, feature_names=("a", "b", "c")
         ).compute(processor, X, y)
         self.assertEqual(importance.get_ranking(), ("a", "b", "c"))
@@ -43,7 +43,7 @@ class TestPermutationImportanceOnProcessor(unittest.TestCase):
 
     def test_importance_is_positive_for_lower_is_better_metrics(self) -> None:
         processor, X, y = _fitted_linear_model()
-        importance: FeatureImportance = PermutationImportance(
+        importance: FeatureImportance = PermutationImportanceCalculator(
             RegressionMetric.RMSE
         ).compute(processor, X, y)
         self.assertTrue(np.all(importance.mean > 0.0))
@@ -55,7 +55,7 @@ class TestPermutationImportanceOnProcessor(unittest.TestCase):
         )
         processor: RegressionProcessor = LinearRegressionParameters().build_processor()
         processor.fit(noisy, y)
-        importance: FeatureImportance = PermutationImportance(
+        importance: FeatureImportance = PermutationImportanceCalculator(
             RegressionMetric.R2
         ).compute(processor, noisy, y)
         self.assertEqual(importance.get_ranking()[-1], "x3")
@@ -63,8 +63,10 @@ class TestPermutationImportanceOnProcessor(unittest.TestCase):
 
     def test_same_seed_gives_same_result(self) -> None:
         processor, X, y = _fitted_linear_model()
-        settings: PermutationImportance[MetricValues] = PermutationImportance(
-            RegressionMetric.MAE, n_repeats=3, random_state=7
+        settings: PermutationImportanceCalculator[RegressionMetricValues] = (
+            PermutationImportanceCalculator(
+                RegressionMetric.MAE, n_repeats=3, random_state=7
+            )
         )
         np.testing.assert_array_equal(
             settings.compute(processor, X, y).observations,
@@ -74,45 +76,51 @@ class TestPermutationImportanceOnProcessor(unittest.TestCase):
     def test_does_not_modify_the_input(self) -> None:
         processor, X, y = _fitted_linear_model()
         original: NumericArray = X.copy()
-        _ = PermutationImportance(RegressionMetric.R2).compute(processor, X, y)
+        _ = PermutationImportanceCalculator(RegressionMetric.R2).compute(
+            processor, X, y
+        )
         np.testing.assert_array_equal(X, original)
 
     def test_undefined_metric_raises(self) -> None:
         processor, X, _ = _fitted_linear_model()
         with self.assertRaises(ValueError):
-            _ = PermutationImportance(RegressionMetric.R2).compute(
+            _ = PermutationImportanceCalculator(RegressionMetric.R2).compute(
                 processor, X, np.ones(len(X))
             )
 
     def test_feature_name_count_must_match(self) -> None:
         processor, X, y = _fitted_linear_model()
         with self.assertRaises(ValueError):
-            _ = PermutationImportance(
+            _ = PermutationImportanceCalculator(
                 RegressionMetric.R2, feature_names=("a",)
             ).compute(processor, X, y)
 
     def test_unfitted_processor_raises(self) -> None:
         X, y = linear_data()
         with self.assertRaises(NotFittedError):
-            _ = PermutationImportance(RegressionMetric.R2).compute(
+            _ = PermutationImportanceCalculator(RegressionMetric.R2).compute(
                 LinearRegressionParameters().build_processor(), X, y
             )
 
     def test_rejects_invalid_settings(self) -> None:
         with self.assertRaises(ValueError):
-            _ = PermutationImportance(RegressionMetric.R2, n_repeats=0)
+            _ = PermutationImportanceCalculator(RegressionMetric.R2, n_repeats=0)
         with self.assertRaises(TypeError):
-            _ = PermutationImportance(RegressionMetric.R2, n_repeats=True)
+            _ = PermutationImportanceCalculator(RegressionMetric.R2, n_repeats=True)
 
 
 class TestPermutationImportanceInEvaluation(unittest.TestCase):
     def test_pools_every_fold_and_repeat(self) -> None:
         X, y = linear_data()
-        report: EvaluationReport[MetricValues] = RegressionEvaluator().evaluate(
-            LinearRegressionParameters(),
-            X,
-            y,
-            importance=PermutationImportance(RegressionMetric.R2, n_repeats=2),
+        report: EvaluationReport[RegressionMetricValues] = (
+            RegressionEvaluator().evaluate(
+                LinearRegressionParameters(),
+                X,
+                y,
+                importance_calculator=PermutationImportanceCalculator(
+                    RegressionMetric.R2, n_repeats=2
+                ),
+            )
         )
         importance: FeatureImportance = report.get_feature_importance()
         self.assertEqual(importance.num_observations, 5 * 2)
@@ -122,8 +130,8 @@ class TestPermutationImportanceInEvaluation(unittest.TestCase):
 
     def test_report_without_importance_raises(self) -> None:
         X, y = linear_data()
-        report: EvaluationReport[MetricValues] = RegressionEvaluator().evaluate(
-            LinearRegressionParameters(), X, y
+        report: EvaluationReport[RegressionMetricValues] = (
+            RegressionEvaluator().evaluate(LinearRegressionParameters(), X, y)
         )
         self.assertIsNone(report.model.feature_importance)
         with self.assertRaises(ValueError):
@@ -131,13 +139,13 @@ class TestPermutationImportanceInEvaluation(unittest.TestCase):
 
     def test_metric_undefined_in_every_fold_leaves_importance_out(self) -> None:
         X, y = linear_data(num_samples=10)
-        report: EvaluationReport[MetricValues] = RegressionEvaluator(
+        report: EvaluationReport[RegressionMetricValues] = RegressionEvaluator(
             splitter=SplitterConfig(SplitterMethod.LEAVE_ONE_OUT)
         ).evaluate(
             LinearRegressionParameters(),
             X,
             y,
-            importance=PermutationImportance(RegressionMetric.R2),
+            importance_calculator=PermutationImportanceCalculator(RegressionMetric.R2),
         )
         self.assertIsNone(report.model.feature_importance)
         self.assertTrue(report.model.is_defined(RegressionMetric.RMSE))

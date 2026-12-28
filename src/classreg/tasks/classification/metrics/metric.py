@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from .class_score_kind import ClassScoreKind
 
 if TYPE_CHECKING:
-    from .values import MetricValues
+    from .values import ClassificationMetricValues
 
 
 class ClassificationMetric(Enum):
@@ -88,13 +88,13 @@ class ClassificationMetric(Enum):
             case _:
                 return True
 
-    def read_from(self, metrics: MetricValues) -> float | None:
+    def read_from(self, metrics: ClassificationMetricValues) -> float | None:
         """
         Read the value of this metric.
 
         Parameters
         ----------
-        metrics : MetricValues
+        metrics : ClassificationMetricValues
             The metrics to read from.
 
         Returns

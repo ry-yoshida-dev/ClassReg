@@ -13,9 +13,9 @@ from sklearn.metrics import (
 
 from classreg.tasks.classification import (
     ClassificationMetric,
+    ClassificationMetricValues,
     ClassScoreKind,
     ClassScores,
-    MetricValues,
     PerClassMetrics,
 )
 from classreg.tasks.classification.types import LabelArray
@@ -24,7 +24,7 @@ from tests.tasks.classification.helpers import (
 )
 
 
-class TestMetricValues(unittest.TestCase):
+class TestClassificationMetricValues(unittest.TestCase):
     def test_multiclass_agrees_with_sklearn(self) -> None:
         y_true: LabelArray = np.array([0, 0, 1, 1, 2, 2])
         y_pred: LabelArray = np.array([0, 1, 1, 1, 2, 0])
@@ -39,7 +39,9 @@ class TestMetricValues(unittest.TestCase):
                 [0.5, 0.1, 0.4],
             ],
         )
-        metrics: MetricValues = MetricValues.compute(y_true, y_pred, scores)
+        metrics: ClassificationMetricValues = ClassificationMetricValues.compute(
+            y_true, y_pred, scores
+        )
         self.assertAlmostEqual(
             metrics.macro_f1,
             f1_score(y_true, y_pred, average="macro", zero_division=0),
@@ -72,7 +74,9 @@ class TestMetricValues(unittest.TestCase):
             np.array(["neg", "pos"]),
             [[0.9, 0.1], [0.4, 0.6], [0.3, 0.7], [0.2, 0.8]],
         )
-        metrics: MetricValues = MetricValues.compute(y_true, y_pred, scores)
+        metrics: ClassificationMetricValues = ClassificationMetricValues.compute(
+            y_true, y_pred, scores
+        )
         positive: PerClassMetrics = metrics.per_class[1]
         self.assertEqual(positive.label, "pos")
         self.assertEqual(positive.support, 2)
@@ -91,7 +95,9 @@ class TestMetricValues(unittest.TestCase):
         scores: ClassScores = probability_scores(
             np.array([0, 1, 2]), [[0.8, 0.1, 0.1], [0.1, 0.8, 0.1]]
         )
-        metrics: MetricValues = MetricValues.compute(y_true, y_true, scores)
+        metrics: ClassificationMetricValues = ClassificationMetricValues.compute(
+            y_true, y_true, scores
+        )
         self.assertEqual(metrics.macro_f1, 1.0)
         self.assertEqual(metrics.roc_auc, 1.0)
         self.assertIsNone(metrics.per_class[2].roc_auc)
@@ -102,7 +108,9 @@ class TestMetricValues(unittest.TestCase):
         scores: ClassScores = probability_scores(
             np.array([0, 1]), [[0.1, 0.9], [0.2, 0.8]]
         )
-        metrics: MetricValues = MetricValues.compute(y_true, y_true, scores)
+        metrics: ClassificationMetricValues = ClassificationMetricValues.compute(
+            y_true, y_true, scores
+        )
         self.assertIsNone(metrics.cohen_kappa)
         self.assertIsNone(metrics.matthews_correlation)
         self.assertIsNone(metrics.roc_auc)
@@ -111,10 +119,12 @@ class TestMetricValues(unittest.TestCase):
     def test_single_sample_undefined_metrics_are_none(self) -> None:
         for y_pred in (0, 1):
             with self.subTest(y_pred=y_pred):
-                metrics: MetricValues = MetricValues.compute(
-                    y_true=np.array([0]),
-                    y_pred=np.array([y_pred]),
-                    scores=probability_scores(np.array([0, 1]), [[0.1, 0.9]]),
+                metrics: ClassificationMetricValues = (
+                    ClassificationMetricValues.compute(
+                        y_true=np.array([0]),
+                        y_pred=np.array([y_pred]),
+                        scores=probability_scores(np.array([0, 1]), [[0.1, 0.9]]),
+                    )
                 )
                 self.assertIsNone(metrics.average_precision)
                 self.assertIsNone(metrics.matthews_correlation)
@@ -128,28 +138,36 @@ class TestMetricValues(unittest.TestCase):
         scores: ClassScores = ClassScores(
             np.array([0, 1]), values, ClassScoreKind.MARGIN
         )
-        metrics: MetricValues = MetricValues.compute(y_true, y_true, scores)
+        metrics: ClassificationMetricValues = ClassificationMetricValues.compute(
+            y_true, y_true, scores
+        )
         self.assertIsNone(metrics.log_loss)
         self.assertEqual(metrics.roc_auc, 1.0)
 
     def test_unknown_label_raises(self) -> None:
         scores: ClassScores = probability_scores(np.array([0, 1]), [[0.5, 0.5]])
         with self.assertRaises(ValueError):
-            _ = MetricValues.compute(np.array([7]), np.array([0]), scores)
+            _ = ClassificationMetricValues.compute(np.array([7]), np.array([0]), scores)
 
     def test_misaligned_inputs_raise(self) -> None:
         scores: ClassScores = probability_scores(np.array([0, 1]), [[0.5, 0.5]])
         with self.assertRaises(ValueError):
-            _ = MetricValues.compute(np.array([0, 1]), np.array([0]), scores)
+            _ = ClassificationMetricValues.compute(
+                np.array([0, 1]), np.array([0]), scores
+            )
         with self.assertRaises(ValueError):
-            _ = MetricValues.compute(np.array([0, 1]), np.array([0, 1]), scores)
+            _ = ClassificationMetricValues.compute(
+                np.array([0, 1]), np.array([0, 1]), scores
+            )
 
     def test_every_metric_has_a_getter(self) -> None:
         y_true: LabelArray = np.array([0, 1])
         scores: ClassScores = probability_scores(
             np.array([0, 1]), [[0.9, 0.1], [0.1, 0.9]]
         )
-        metrics: MetricValues = MetricValues.compute(y_true, y_true, scores)
+        metrics: ClassificationMetricValues = ClassificationMetricValues.compute(
+            y_true, y_true, scores
+        )
         for metric in ClassificationMetric:
             self.assertIsNotNone(metric.read_from(metrics))
 
@@ -162,7 +180,7 @@ class TestMetricValues(unittest.TestCase):
     def test_empty_true_labels_raise(self) -> None:
         scores: ClassScores = probability_scores(np.array([0, 1]), [[0.5, 0.5]])
         with self.assertRaises(ValueError):
-            _ = MetricValues.compute(
+            _ = ClassificationMetricValues.compute(
                 np.array([], dtype=np.int64), np.array([], dtype=np.int64), scores
             )
 

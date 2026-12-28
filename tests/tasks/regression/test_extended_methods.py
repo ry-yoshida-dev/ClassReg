@@ -29,7 +29,6 @@ from classreg.tasks.regression import (
     LassoLarsCriterion,
     LassoLarsInformationCriterionParameters,
     LassoLarsParameters,
-    MetricValues,
     NuSVRParameters,
     OrthogonalMatchingPursuitParameters,
     PartialLeastSquaresParameters,
@@ -37,6 +36,7 @@ from classreg.tasks.regression import (
     RegressionEvaluator,
     RegressionMethod,
     RegressionMethodConfig,
+    RegressionMetricValues,
     RegressionParameters,
     RegressionProcessor,
     SplitterConfig,
@@ -95,7 +95,7 @@ class TestExtendedMethods(unittest.TestCase):
                 processor: RegressionProcessor = parameters.build_processor()
                 processor.fit(X, y)
                 self.assertEqual(processor.predict(X).shape, y.shape)
-                metrics: MetricValues = processor.evaluate(X, y)
+                metrics: RegressionMetricValues = processor.evaluate(X, y)
                 assert metrics.r2 is not None
                 self.assertGreater(metrics.r2, 0.7)
 
@@ -112,7 +112,7 @@ class TestExtendedMethods(unittest.TestCase):
             with self.subTest(parameters=parameters):
                 processor: RegressionProcessor = parameters.build_processor()
                 processor.fit(X, positive)
-                metrics: MetricValues = processor.evaluate(X, positive)
+                metrics: RegressionMetricValues = processor.evaluate(X, positive)
                 assert metrics.r2 is not None
                 self.assertGreater(metrics.r2, 0.9)
 

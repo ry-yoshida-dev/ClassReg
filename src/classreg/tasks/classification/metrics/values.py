@@ -25,7 +25,7 @@ from .per_class import PerClassMetrics
 
 
 @dataclass(frozen=True)
-class MetricValues:
+class ClassificationMetricValues:
     """
     Performance of a classifier on one set of labeled samples.
 
@@ -93,7 +93,7 @@ class MetricValues:
         y_pred: LabelArray,
         scores: ClassScores,
         sample_weight: WeightArray | None = None,
-    ) -> MetricValues:
+    ) -> ClassificationMetricValues:
         """
         Compute all metrics from labels and per-class scores.
 
@@ -111,7 +111,7 @@ class MetricValues:
 
         Returns
         -------
-        MetricValues
+        ClassificationMetricValues
             The computed metrics.
 
         Raises
@@ -226,10 +226,10 @@ class MetricValues:
                 recall=recalls[position],
                 f1=f1_scores[position],
                 support=supports[position],
-                roc_auc=MetricValues._compute_roc_auc(
+                roc_auc=ClassificationMetricValues._compute_roc_auc(
                     np.equal(y_true, label), scores.values[:, position], weights
                 ),
-                average_precision=MetricValues._compute_average_precision(
+                average_precision=ClassificationMetricValues._compute_average_precision(
                     np.equal(y_true, label), scores.values[:, position], weights
                 ),
             )

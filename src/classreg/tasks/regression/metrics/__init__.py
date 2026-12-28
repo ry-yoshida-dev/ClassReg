@@ -1,7 +1,7 @@
 from .metric import RegressionMetric
-from .values import MetricValues
+from .values import RegressionMetricValues
 
 __all__ = [
     "RegressionMetric",
-    "MetricValues",
+    "RegressionMetricValues",
 ]

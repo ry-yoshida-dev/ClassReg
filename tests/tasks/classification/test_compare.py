@@ -6,10 +6,10 @@ from classreg.tasks.classification import (
     BaselineParameters,
     ClassificationEvaluator,
     ClassificationMetric,
+    ClassificationMetricValues,
     DecisionTreeParameters,
     KNearestNeighborsParameters,
     LogisticRegressionParameters,
-    MetricValues,
     ModelComparison,
     SplitterConfig,
     SplitterMethod,
@@ -26,13 +26,15 @@ from tests.tasks.classification.helpers import (
 class TestCompare(unittest.TestCase):
     def test_ranks_best_first(self) -> None:
         X, y = separable_blobs()
-        comparison: ModelComparison[MetricValues] = ClassificationEvaluator().compare(
-            {
-                "underfit": DecisionTreeParameters(max_depth=1),
-                "fit": LogisticRegressionParameters(),
-            },
-            X,
-            y,
+        comparison: ModelComparison[ClassificationMetricValues] = (
+            ClassificationEvaluator().compare(
+                {
+                    "underfit": DecisionTreeParameters(max_depth=1),
+                    "fit": LogisticRegressionParameters(),
+                },
+                X,
+                y,
+            )
         )
         self.assertEqual(comparison.best.name, "fit")
         self.assertEqual(
@@ -42,14 +44,16 @@ class TestCompare(unittest.TestCase):
 
     def test_lower_better_metric_ranks_ascending(self) -> None:
         X, y = separable_blobs()
-        comparison: ModelComparison[MetricValues] = ClassificationEvaluator().compare(
-            {
-                "underfit": DecisionTreeParameters(max_depth=1),
-                "fit": LogisticRegressionParameters(),
-            },
-            X,
-            y,
-            metric=ClassificationMetric.LOG_LOSS,
+        comparison: ModelComparison[ClassificationMetricValues] = (
+            ClassificationEvaluator().compare(
+                {
+                    "underfit": DecisionTreeParameters(max_depth=1),
+                    "fit": LogisticRegressionParameters(),
+                },
+                X,
+                y,
+                metric=ClassificationMetric.LOG_LOSS,
+            )
         )
         self.assertEqual(comparison.best.name, "fit")
         self.assertLess(
@@ -61,7 +65,7 @@ class TestCompare(unittest.TestCase):
         evaluator: ClassificationEvaluator = ClassificationEvaluator(
             splitter=SplitterConfig(SplitterMethod.STRATIFIED_K_FOLD, {"n_splits": 3})
         )
-        comparison: ModelComparison[MetricValues] = evaluator.compare(
+        comparison: ModelComparison[ClassificationMetricValues] = evaluator.compare(
             {"first": DecisionTreeParameters(), "second": DecisionTreeParameters()},
             X,
             y,
@@ -105,29 +109,29 @@ class TestCompare(unittest.TestCase):
 
     def test_metric_defined_on_all_folds_ranks_despite_single_class_fold(self) -> None:
         X, y, test_folds = single_class_test_folds()
-        comparison: ModelComparison[MetricValues] = ClassificationEvaluator(
-            splitter=PREDEFINED_FOLDS
-        ).compare(
-            {
-                "majority": BaselineParameters(),
-                "neighbors": KNearestNeighborsParameters(n_neighbors=1),
-            },
-            X,
-            y,
-            groups=test_folds,
+        comparison: ModelComparison[ClassificationMetricValues] = (
+            ClassificationEvaluator(splitter=PREDEFINED_FOLDS).compare(
+                {
+                    "majority": BaselineParameters(),
+                    "neighbors": KNearestNeighborsParameters(n_neighbors=1),
+                },
+                X,
+                y,
+                groups=test_folds,
+            )
         )
         self.assertEqual(len(comparison.ranking), 2)
 
     def test_table_omits_baseline_defined_on_other_folds(self) -> None:
         X, y, test_folds = single_class_test_folds()
-        comparison: ModelComparison[MetricValues] = ClassificationEvaluator(
-            splitter=PREDEFINED_FOLDS
-        ).compare(
-            {"neighbors": KNearestNeighborsParameters(n_neighbors=1)},
-            X,
-            y,
-            metric=ClassificationMetric.MATTHEWS_CORRELATION,
-            groups=test_folds,
+        comparison: ModelComparison[ClassificationMetricValues] = (
+            ClassificationEvaluator(splitter=PREDEFINED_FOLDS).compare(
+                {"neighbors": KNearestNeighborsParameters(n_neighbors=1)},
+                X,
+                y,
+                metric=ClassificationMetric.MATTHEWS_CORRELATION,
+                groups=test_folds,
+            )
         )
         self.assertNotIn("(baseline)", comparison.format_table())
 

@@ -9,7 +9,7 @@ Monotonic constraints given as the column indices of increasing and decreasing f
 | Component | Description |
 |-----------|-------------|
 | [features.py](./features.py) | `MonotonicFeatures`, the increasing and decreasing column indices. |
-| [binding.py](./binding.py) | `MonotonicFeaturesBinding`, which finds `MonotonicFeatures` in an estimator's parameters and expands them before each fit. |
+| [binder.py](./binder.py) | `MonotonicFeaturesBinder`, which finds `MonotonicFeatures` in an estimator's parameters and expands them before each fit. |
 
 ## Examples
 
