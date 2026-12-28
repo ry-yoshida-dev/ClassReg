@@ -77,23 +77,24 @@ class TestClassificationPermutationImportance(unittest.TestCase):
         self.assertIsNone(report.model.folds[0].feature_importance)
         self.assertEqual(report.get_feature_importance().num_observations, 3)
 
-    def test_metric_undefined_in_every_fold_raises(self) -> None:
+    def test_metric_undefined_in_every_fold_leaves_importance_out(self) -> None:
         X, y, test_folds = single_class_test_folds()
         only_first: GroupArray = test_folds.copy()
         only_first[only_first == 1] = TRAINING_GROUP
         evaluator: ClassificationEvaluator = ClassificationEvaluator(
             splitter=PREDEFINED_FOLDS, is_baseline_evaluated=False
         )
-        with self.assertRaises(ValueError):
-            _ = evaluator.evaluate(
-                LogisticRegressionParameters(),
-                X,
-                y,
-                importance_calculator=PermutationImportanceCalculator(
-                    ClassificationMetric.ROC_AUC
-                ),
-                groups=only_first,
-            )
+        report: EvaluationReport[ClassificationMetricValues] = evaluator.evaluate(
+            LogisticRegressionParameters(),
+            X,
+            y,
+            importance_calculator=PermutationImportanceCalculator(
+                ClassificationMetric.ROC_AUC
+            ),
+            groups=only_first,
+        )
+        self.assertIsNone(report.model.feature_importance)
+        self.assertTrue(report.model.is_defined(ClassificationMetric.ACCURACY))
 
 
 if __name__ == "__main__":

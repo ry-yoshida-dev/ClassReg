@@ -137,19 +137,20 @@ class TestPermutationImportanceInEvaluation(unittest.TestCase):
         with self.assertRaises(ValueError):
             _ = report.get_feature_importance()
 
-    def test_metric_undefined_in_every_fold_raises(self) -> None:
+    def test_metric_undefined_in_every_fold_leaves_importance_out(self) -> None:
         X, y = linear_data(num_samples=10)
+        report: EvaluationReport[RegressionMetricValues] = RegressionEvaluator(
+            splitter=SplitterConfig(SplitterMethod.LEAVE_ONE_OUT)
+        ).evaluate(
+            LinearRegressionParameters(),
+            X,
+            y,
+            importance_calculator=PermutationImportanceCalculator(RegressionMetric.R2),
+        )
+        self.assertIsNone(report.model.feature_importance)
+        self.assertTrue(report.model.is_defined(RegressionMetric.RMSE))
         with self.assertRaises(ValueError):
-            _ = RegressionEvaluator(
-                splitter=SplitterConfig(SplitterMethod.LEAVE_ONE_OUT)
-            ).evaluate(
-                LinearRegressionParameters(),
-                X,
-                y,
-                importance_calculator=PermutationImportanceCalculator(
-                    RegressionMetric.R2
-                ),
-            )
+            _ = report.get_feature_importance()
 
 
 if __name__ == "__main__":
